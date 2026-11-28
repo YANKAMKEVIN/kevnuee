@@ -1,0 +1,38 @@
+# Kevnuée
+
+Survivor à hordes original, jouable au doigt (téléphone) et au clavier ou à la manette (ordinateur).
+
+Une gelée noire est tombée sur Vergelune et, avec elle, **la Nuée**. Les Apiculteurs de l'Aube doivent tenir **quinze minutes** chaque nuit face à des centaines de créatures. Les armes tirent toutes seules : on se déplace, on ramasse les gouttes de miel, on choisit ses améliorations et on fait évoluer ses armes jusqu'à affronter la Mère-Nuée.
+
+## Contenu
+
+- 6 héros (2 au départ, 4 à débloquer), chacun avec son arme et son bonus de croissance.
+- 12 armes aux comportements distincts (tir, orbite, aura, flaques, frappe en arc, pluie, rebonds, fouet, poursuite, onde, rayon, boomerang) et **12 évolutions** obtenues dans les coffres avec le bon talent.
+- 12 talents passifs, relances, bannissements et choix à passer.
+- 10 ennemis aux comportements propres (ruée, crachat, division, nuées qui traversent l'écran), des élites porteuses de coffres et 3 boss : la Reine Fanée (5 min), le Bourdon de Ronces (10 min), la Mère-Nuée (15 min).
+- 4 terres de difficulté croissante : Prairie d'Ambre, Marais Cendré, Serre de Verre, Cœur de la Ruche.
+- Progression permanente : la Ruche (18 améliorations), 20 succès, grimoire (bestiaire, recettes d'évolution).
+
+## Technique
+
+- TypeScript strict, Vite, Canvas 2D. Aucune dépendance de jeu.
+- **Simulation pure à pas fixe** (`src/sim`) séparée du rendu (`src/render`) et de l'interface (`src/ui`) : déterministe à graine égale, testable sans navigateur.
+- Sauvegarde versionnée (`src/save`) : enveloppe avec somme de contrôle, copie de secours automatique, migrations, assainissement des données. La partie en cours est sauvegardée quand l'appli passe en arrière-plan et peut être reprise à l'identique.
+- Mobile : grille spatiale, réserves d'objets, plafonds d'ennemis et de particules, sprites cuits une fois, résolution adaptative si les images ralentissent, joystick flottant ou fixe.
+- Pilote automatique (`src/bot`) : joue des parties complètes pour les tests et l'équilibrage (`npm run bot -- prairie mielle 1 0`).
+
+## Commandes
+
+```bash
+npm ci
+npm run dev        # développement
+npm run verify     # typage, lint, tests unitaires, build
+npm run e2e        # parcours Playwright (téléphone + ordinateur), dont une partie complète
+npm run assets -- art/out   # convertit les illustrations peintes en WebP
+```
+
+La CI bloque sur le typage, le lint (fichiers de 450 lignes max), les tests unitaires, le build et les parcours Playwright. Le site est publié sur GitHub Pages à chaque poussée sur `main`.
+
+## Illustrations
+
+Les illustrations peintes sont générées à partir de `art/prompts` (ADN visuel commun dans `_ADN.txt`) avec `art/tout.sh`, puis converties par `npm run assets`. Sans elles, le jeu reste complet : les menus utilisent des dégradés et les sprites peints procéduralement.

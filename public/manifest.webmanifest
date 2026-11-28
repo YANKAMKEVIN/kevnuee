@@ -1,0 +1,10 @@
+{
+  "name": "Kevnuée",
+  "short_name": "Kevnuée",
+  "description": "Survivor à hordes : tiens quinze minutes face à la Nuée.",
+  "start_url": "./",
+  "display": "fullscreen",
+  "background_color": "#1c1440",
+  "theme_color": "#1c1440",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
