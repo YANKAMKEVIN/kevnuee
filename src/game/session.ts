@@ -193,6 +193,20 @@ export class Session {
     this.modal.innerHTML = '';
   }
 
+  /** Où en est la partie (bouton retour du téléphone). */
+  etat(): 'play' | 'paused' | 'levelup' | 'chest' | 'end' {
+    const p = this.world.phase;
+    if (this.paused) return 'paused';
+    return p === 'play' || p === 'levelup' || p === 'chest' ? p : 'end';
+  }
+
+  /** Referme le coffre ouvert (bouton retour du téléphone), comme son bouton. */
+  fermerCoffre(): void {
+    if (this.world.phase !== 'chest') return;
+    this.audio.play('click');
+    closeChest(this.world);
+  }
+
   togglePause(): void {
     const w = this.world;
     if (w.phase !== 'play' && !this.paused) return;

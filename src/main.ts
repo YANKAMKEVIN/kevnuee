@@ -6,6 +6,7 @@ import '@fontsource/nunito/800.css';
 import './style.css';
 import { App } from './game/app';
 import { memoryStore, type Store } from './save/save';
+import { initNatif, isNative } from './native/natif';
 
 declare const __APP_VERSION__: string;
 
@@ -32,7 +33,9 @@ const app = new App(root, {
 });
 // Accès pour les tests de bout en bout.
 (window as unknown as { __kev: App }).__kev = app;
+initNatif(app);
 
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
+// Pas de service worker dans l'appli Android : ses fichiers sont déjà embarqués.
+if ('serviceWorker' in navigator && import.meta.env.PROD && !isNative()) {
   window.addEventListener('load', () => void navigator.serviceWorker.register('./sw.js').catch(() => undefined));
 }

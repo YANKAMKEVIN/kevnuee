@@ -29,6 +29,13 @@ export class Audio {
     this.setVolumes(this.sfx, this.music);
   }
 
+  /** Appli en arrière-plan : le contexte audio est suspendu, puis repris au retour. */
+  veille(active: boolean): void {
+    if (!this.ctx) return;
+    if (active) void this.ctx.suspend();
+    else void this.ctx.resume();
+  }
+
   setVolumes(sfx: number, music: number): void {
     this.sfx = sfx;
     this.music = music;
