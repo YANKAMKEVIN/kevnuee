@@ -9,6 +9,7 @@ import { heroView, introView, stageView, titleView } from '../ui/menus';
 import { grimoireView, optionsView, shopView } from '../ui/menus2';
 import { resultsView } from '../ui/overlays';
 import { Session } from './session';
+import type { ActionRetour, EtatRetour } from '../native/retour';
 
 export interface AppOptions {
   store: Store;
@@ -25,6 +26,9 @@ export class App {
   private session: Session | null = null;
   private audio = new Audio();
   private hero = 'mielle';
+  /** Écran affiché et ce que fait son bouton « Retour » (repris par le bouton retour du téléphone). */
+  private ecran: 'title' | 'menu' | 'results' = 'title';
+  private backFn: () => void = () => {};
 
   constructor(private root: HTMLElement, private opts: AppOptions) {
     this.save = load(opts.store).data;
@@ -50,7 +54,9 @@ export class App {
     writeSave(this.opts.store, this.save);
   }
 
-  private show(v: HTMLElement): void {
+  private show(v: HTMLElement, back: (() => void) | null = null, ecran: 'title' | 'menu' | 'results' = 'menu'): void {
+    this.ecran = ecran;
+    this.backFn = back ?? (() => this.title());
     this.screen.innerHTML = '';
     this.screen.appendChild(v);
     this.screen.classList.remove('hidden');
@@ -59,20 +65,20 @@ export class App {
 
   title(): void {
     this.show(titleView(this.save, {
-      play: () => (this.save.life.runs === 0 && !this.opts.bot ? this.show(introView(() => this.heroes())) : this.heroes()),
+      play: () => (this.save.life.runs === 0 && !this.opts.bot ? this.show(introView(() => this.heroes()), () => this.title()) : this.heroes()),
       resume: this.save.run ? () => this.resume() : null,
       shop: () => this.shop(),
       grimoire: () => this.show(grimoireView(this.save, () => this.title())),
       options: () => this.options(() => this.title()),
-    }, this.opts.version));
+    }, this.opts.version), null, 'title');
   }
 
   private heroes(): void {
     this.show(heroView(this.save, (id) => {
       this.hero = id;
       this.save.lastHero = id;
-      this.show(stageView(this.save, (stage) => this.startRun(stage), () => this.heroes()));
-    }, () => this.title()));
+      this.show(stageView(this.save, (stage) => this.startRun(stage), () => this.heroes()), () => this.heroes());
+    }, () => this.title()), () => this.title());
   }
 
   private shop(): void {
@@ -86,7 +92,7 @@ export class App {
       refundAll(this.save);
       this.persist();
       this.shop();
-    }, () => this.title()));
+    }, () => this.title()), () => this.title());
   }
 
   private options(back: () => void): void {
@@ -100,7 +106,7 @@ export class App {
       this.save = defaultSave();
       this.persist();
       this.title();
-    }));
+    }), back);
   }
 
   startRun(stage: string): void {
@@ -160,5 +166,32 @@ export class App {
     this.screen.innerHTML = '';
     this.screen.appendChild(wrap);
     this.screen.classList.remove('hidden');
+    this.ecran = 'results';
+    this.backFn = () => {
+      this.session?.destroy();
+      this.session = null;
+      this.title();
+    };
+  }
+
+  // ——— Appli Android (voir native/retour.ts) ———
+
+  etatRetour(): EtatRetour {
+    if (this.session && this.screen.classList.contains('hidden')) return { ecran: 'game', partie: this.session.etat() };
+    return { ecran: this.ecran, partie: 'end' };
+  }
+
+  retour(a: Exclude<ActionRetour, 'quitter'>): void {
+    if (a === 'ecran' || a === 'titre') this.backFn();
+    else if (a === 'pause' || a === 'reprendre') this.session?.togglePause();
+    else if (a === 'coffre') this.session?.fermerCoffre();
+  }
+
+  /** L'appli passe derrière (true) ou revient (false) : partie en pause, son coupé, partie sauvegardée. */
+  veille(active: boolean): void {
+    this.audio.veille(active);
+    if (!active) return;
+    if (this.session?.etat() === 'play') this.session.togglePause();
+    else if (this.save.run) this.persist();
   }
 }

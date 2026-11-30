@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">KEVNUEE</string>
+    <string name="title_activity_main">KEVNUEE</string>
+    <string name="package_name">dev.kevin.kevnuee</string>
+    <string name="custom_url_scheme">dev.kevin.kevnuee</string>
+</resources>

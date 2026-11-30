@@ -1,6 +1,6 @@
 {
   "name": "kevnuee",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Kevnuée : survivor à hordes original. Tiens 15 minutes face à la Nuée, au doigt ou au clavier.",
   "private": true,
   "type": "module",
@@ -14,13 +14,18 @@
     "e2e": "playwright test --trace off",
     "bot": "tsx tools/bot.ts",
     "assets": "node tools/assets.mjs",
+    "mobile:sync": "npm run build && node mobile/check-dist.mjs && cap sync android",
+    "mobile:icones": "node mobile/icones.mjs",
+    "mobile:apk": "npm run mobile:sync && cd android && ./gradlew --no-daemon assembleRelease",
+    "mobile:test": "node e2e/android.mjs",
     "verify": "npm run typecheck && npm run lint && npm test && npm run build"
   },
   "devDependencies": {
+    "@capacitor/cli": "8.6.3",
     "@playwright/test": "^1.65.1",
     "@types/node": "^22.20.7",
     "eslint": "^9.39.5",
-    "sharp": "^0.35.5",
+    "sharp": "0.35.5",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.74.0",
@@ -28,6 +33,9 @@
     "vitest": "^2.1.9"
   },
   "dependencies": {
+    "@capacitor/android": "8.6.3",
+    "@capacitor/app": "8.1.2",
+    "@capacitor/core": "8.6.3",
     "@fontsource/fraunces": "^5.3.0",
     "@fontsource/nunito": "^5.3.0"
   }

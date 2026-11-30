@@ -13,6 +13,21 @@ Une gelée noire est tombée sur Vergelune et, avec elle, **la Nuée**. Les Apic
 - 4 terres de difficulté croissante : Prairie d'Ambre, Marais Cendré, Serre de Verre, Cœur de la Ruche.
 - Progression permanente : la Ruche (18 améliorations), 20 succès, grimoire (bestiaire, recettes d'évolution).
 
+## Appli Android
+
+L'APK se télécharge depuis le téléphone : <https://github.com/yankamkevin/kevnuee/releases/latest/download/kevnuee.apk> (l'ouvrir, puis autoriser l'installation).
+
+- Plein écran, écran toujours allumé, icône et écran de démarrage tirés du jeu lui-même (une gardienne au milieu de la Nuée).
+- Bouton retour :
+  - au titre, il quitte l'appli ;
+  - dans un menu (héros, terres, Ruche, grimoire, options), il fait comme son bouton « Retour » ;
+  - après une partie, il ramène au titre ;
+  - en pleine horde, il met en pause, puis reprend ; il referme un coffre, mais laisse au joueur le choix d'une amélioration.
+- Quand l'appli passe derrière, la partie se met en pause, le son se coupe et la partie est sauvegardée.
+- Tout est embarqué (pas de service worker dans l'appli) : elle marche hors ligne.
+
+La CI (`.github/workflows/android.yml`) construit l'APK, le fait jouer au doigt sur un émulateur Android (`e2e/android.mjs` : menus, joystick tactile, améliorations choisies au doigt, bouton retour, arrière-plan, paysage) puis le publie dans les Releases à chaque fusion. Signature : secrets `ANDROID_KEYSTORE_BASE64` et `ANDROID_KEYSTORE_PASSWORD`, créés par `bash mobile/creer-cle.sh`.
+
 ## Technique
 
 - TypeScript strict, Vite, Canvas 2D. Aucune dépendance de jeu.
