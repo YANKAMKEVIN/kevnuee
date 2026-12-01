@@ -1,7 +1,8 @@
 import type { Lifetime } from '../data/achievements';
+import { freshGuide, type GuideFlags } from '../meta/guide';
 import type { World } from '../sim/state';
 
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 export const SAVE_KEY = 'kevnuee.save';
 export const BACKUP_KEY = 'kevnuee.save.bak';
 
@@ -27,6 +28,8 @@ export interface SaveData {
   seenWeapons: string[];
   /** Partie en cours, sauvegardée quand l'appli passe en arrière-plan. */
   run: World | null;
+  /** Premier geste guidé : étapes déjà apprises (la main ne revient plus). */
+  guide: GuideFlags;
 }
 
 export interface Envelope {
@@ -48,5 +51,6 @@ export function defaultSave(): SaveData {
     seenEnemies: [],
     seenWeapons: [],
     run: null,
+    guide: freshGuide(),
   };
 }
