@@ -5,7 +5,7 @@ import { defaultSave, type SaveData, type Settings } from '../save/schema';
 import { createWorld } from '../sim/create';
 import type { World } from '../sim/state';
 import { el } from '../ui/dom';
-import { heroView, introView, stageView, titleView } from '../ui/menus';
+import { heroView, stageView, titleView } from '../ui/menus';
 import { grimoireView, optionsView, shopView } from '../ui/menus2';
 import { resultsView } from '../ui/overlays';
 import { Session } from './session';
@@ -65,7 +65,12 @@ export class App {
 
   title(): void {
     this.show(titleView(this.save, {
-      play: () => (this.save.life.runs === 0 && !this.opts.bot ? this.show(introView(() => this.heroes()), () => this.title()) : this.heroes()),
+      // Toute première partie : on entre directement en jeu, la main fantôme fait le reste.
+      play: () => {
+        if (this.save.life.runs > 0 || this.opts.bot) return this.heroes();
+        this.hero = this.save.lastHero;
+        this.startRun(this.save.lastStage);
+      },
       resume: this.save.run ? () => this.resume() : null,
       shop: () => this.shop(),
       grimoire: () => this.show(grimoireView(this.save, () => this.title())),
@@ -129,7 +134,7 @@ export class App {
     this.session?.destroy();
     this.session = new Session(this.root, w, this.audio, {
       onEnd: (world) => this.finish(world),
-      onQuit: (world) => this.finish(world),
+      onQuit: (world) => this.finish(world, true),
       persist: (world) => {
         if (world.phase === 'dead' || world.phase === 'victory') return;
         recordSeen(this.save, world);
@@ -137,22 +142,23 @@ export class App {
         this.persist();
       },
       seen: (world) => recordSeen(this.save, world),
+      guideLearned: () => this.persist(),
       openOptions: (close) => {
         this.options(() => {
           this.screen.classList.add('hidden');
           close();
         });
       },
-    }, { bot: this.opts.bot, speed: this.opts.speed, settings: this.save.settings });
+    }, { bot: this.opts.bot, speed: this.opts.speed, settings: this.save.settings, guide: this.opts.bot ? null : this.save.guide });
     this.session.start();
   }
 
-  private finish(w: World): void {
+  private finish(w: World, quit = false): void {
     recordSeen(this.save, w);
     const out = applyRun(this.save, summarize(w));
     this.persist();
     const stage = w.stage;
-    const panel = resultsView(w, out, () => {
+    const panel = resultsView(w, out, this.save, quit, () => {
       this.session?.destroy();
       this.session = null;
       this.title();

@@ -18,6 +18,16 @@ export interface MenuNav {
   options: () => void;
 }
 
+/** Le gros bouton de l'accueil : reprendre la partie suspendue, sinon jouer. */
+export function titleAction(save: SaveData): { label: string; detail: string; testId: string } {
+  if (save.run) {
+    const st = STAGES.find((x) => x.id === save.run?.stage);
+    return { label: 'Reprendre', detail: `${st ? st.name : 'Partie en cours'} · ${formatTime(save.run.time)}`, testId: 'reprendre-partie' };
+  }
+  if (save.life.runs === 0) return { label: 'Jouer', detail: 'Première nuit · Prairie d’Ambre', testId: 'jouer' };
+  return { label: 'Jouer', detail: `Nuit ${save.life.runs + 1} · choisis ton héros`, testId: 'jouer' };
+}
+
 export function titleView(save: SaveData, nav: MenuNav, version: string): HTMLElement {
   const v = el('div', 'screen title-screen');
   v.dataset.testid = 'ecran-titre';
@@ -25,13 +35,17 @@ export function titleView(save: SaveData, nav: MenuNav, version: string): HTMLEl
   v.innerHTML = `<div class="title-art"></div><div class="title-swarm"></div>
     <div class="title-block"><p class="kicker">Les Apiculteurs de l'Aube</p><h1 class="logo">Kev<span>nuée</span></h1>
     <p class="tagline">Quinze minutes. Une horde. Tiens jusqu'à l'aube.</p></div>`;
-  const menu = el('div', 'title-menu');
-  if (nav.resume) menu.appendChild(button('Reprendre la partie', 'primary', nav.resume, 'reprendre-partie'));
-  menu.appendChild(button('Jouer', nav.resume ? '' : 'primary', nav.play, 'jouer'));
-  menu.appendChild(button('La Ruche (améliorations)', '', nav.shop, 'boutique'));
-  menu.appendChild(button('Grimoire', '', nav.grimoire, 'grimoire'));
-  menu.appendChild(button('Options', '', nav.options, 'options'));
-  v.appendChild(menu);
+  // Un seul bouton doré, sous le pouce ; le reste en boutons discrets.
+  const a = titleAction(save);
+  const cta = el('div', 'title-cta');
+  const main = button(`${esc(a.label)}<small>${esc(a.detail)}</small>`, 'primary cta', nav.resume ?? nav.play, a.testId);
+  cta.appendChild(main);
+  v.appendChild(cta);
+  const more = el('nav', 'title-more');
+  more.setAttribute('aria-label', 'Autres menus');
+  if (nav.resume) more.appendChild(button('Nouvelle partie', 'ghost', nav.play, 'jouer'));
+  more.append(button('La Ruche', 'ghost', nav.shop, 'boutique'), button('Grimoire', 'ghost', nav.grimoire, 'grimoire'), button('Options', 'ghost', nav.options, 'options'));
+  v.appendChild(more);
   v.appendChild(el('div', 'title-foot', `<span class="honey">🍯 ${fmt(save.gold)}</span><span>${save.achievements.length}/${ACHIEVEMENTS.length} succès</span><span>v${esc(version)}</span>`));
   return v;
 }
@@ -93,19 +107,5 @@ export function stageView(save: SaveData, onPick: (id: string) => void, back: ()
   }
   v.appendChild(grid);
   v.appendChild(button('Retour', 'back', back, 'retour-heros'));
-  return v;
-}
-
-/** Courte histoire montrée avant la toute première partie. */
-export function introView(onGo: () => void): HTMLElement {
-  const v = el('div', 'screen intro-screen');
-  v.dataset.testid = 'intro';
-  v.style.setProperty('--art', `url(${art('titre')})`);
-  v.innerHTML = `<div class="intro-card"><p class="kicker">Il y a trois nuits</p>
-    <p>Une gelée noire est tombée sur les prairies de Vergelune. Avec elle est venue <b>la Nuée</b> : des millions d'ailes sombres qui fanent tout ce qui brille.</p>
-    <p>Seule la Ruche-Mère résiste encore. Ses derniers gardiens, les <b>Apiculteurs de l'Aube</b>, doivent tenir quinze minutes chaque nuit, le temps que le soleil revienne.</p>
-    <p class="howto">Déplace-toi au doigt ou au clavier. Tes armes tirent toutes seules. Ramasse les gouttes de miel pour grandir.</p></div>`;
-  const card = v.querySelector('.intro-card');
-  card?.appendChild(button('Prendre la garde', 'primary', onGo, 'intro-ok'));
   return v;
 }
