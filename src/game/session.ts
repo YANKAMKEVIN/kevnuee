@@ -4,11 +4,13 @@ import { enemyDef } from '../data/enemies';
 import { stageDef } from '../data/stages';
 import { weaponDef } from '../data/weapons';
 import { Input } from '../input/input';
+import { guideAdvance, guideStep, type GuideFlags } from '../meta/guide';
 import { Renderer } from '../render/renderer';
 import type { Settings } from '../save/schema';
 import { banishOffer, chooseOffer, closeChest, rerollOffer, skipOffer } from '../sim/levelup';
 import type { World } from '../sim/state';
 import { DT, step } from '../sim/step';
+import { Coach } from '../ui/coach';
 import { el } from '../ui/dom';
 import { Hud } from '../ui/hud';
 import { chestView, levelUpView, pauseView } from '../ui/overlays';
@@ -19,12 +21,16 @@ export interface SessionHooks {
   persist: (w: World) => void;
   seen: (w: World) => void;
   openOptions: (onClose: () => void) => void;
+  /** Une étape du premier geste guidé vient d'être apprise (à sauvegarder). */
+  guideLearned: () => void;
 }
 
 export interface SessionOptions {
   bot: boolean;
   speed: number;
   settings: Settings;
+  /** Drapeaux du premier geste guidé (null : pas de guide, ex. pilote automatique). */
+  guide: GuideFlags | null;
 }
 
 /** Une partie en cours : boucle à pas fixe, rendu, interface et sons. */
@@ -34,6 +40,7 @@ export class Session {
   private renderer: Renderer;
   private hud: Hud;
   private input: Input;
+  private coach: Coach;
   private modal: HTMLElement;
   private raf = 0;
   private last = 0;
@@ -59,6 +66,7 @@ export class Session {
     this.renderer = new Renderer(canvas, world);
     this.applySettings(opts.settings);
     this.hud = new Hud(this.root, () => this.togglePause());
+    this.coach = new Coach(this.root);
     this.input = new Input(canvas, stick, knob);
     this.input.setMode(opts.settings.joystick);
     this.input.onPause = () => this.togglePause();
@@ -117,6 +125,7 @@ export class Session {
       }
     }
     this.syncPhase(real);
+    this.syncGuide();
     this.renderer.render(w, this.paused || w.phase !== 'play' ? 0 : real);
     this.hud.update(w, real);
     this.renderer.frameTime(performance.now() - t0, w);
@@ -145,6 +154,20 @@ export class Session {
     }
     if (kills) this.audio.play('kill', 0.8 + Math.random() * 0.4);
     w.events.length = 0;
+  }
+
+  /** Premier geste guidé : la main suit l'étape en cours et s'efface pour de bon une fois le geste fait. */
+  private syncGuide(): void {
+    const flags = this.opts.guide;
+    if (!flags) return;
+    const w = this.world;
+    let push = 0;
+    if (!this.paused && this.coach.step === 'deplacer') {
+      const v = this.input.vector();
+      push = Math.hypot(v.x, v.y);
+    }
+    if (guideAdvance(flags, this.coach.step, w.phase, push)) this.hooks.guideLearned();
+    this.coach.show(this.paused ? null : guideStep(flags, w.phase), this.modal);
   }
 
   /** Affiche la bonne fenêtre selon la phase du monde (montée, coffre, fin). */
@@ -186,6 +209,7 @@ export class Session {
     this.modal.appendChild(content);
     this.modal.classList.remove('hidden');
     this.input.reset();
+    this.coach.invalidate();
   }
 
   private hideModal(): void {

@@ -1,7 +1,7 @@
 /**
  * Parcours complet de l'appli Android de KEVNUEE sur un vrai Android (émulateur de la CI ou
  * téléphone branché en USB) : installation, démarrage, polices embarquées, pont natif, menus au
- * doigt, vraie partie au doigt (joystick tactile, amélioration choisie), bouton retour (menus,
+ * doigt, entrée directe en partie avec la main fantôme, vraie partie au doigt (joystick tactile, amélioration choisie), bouton retour (menus,
  * montée de niveau, pause, options de la pause, résultats, titre), arrière-plan (partie en pause
  * et sauvegardée), paysage, cadence d'images, puis sortie de l'appli.
  *
@@ -60,26 +60,22 @@ try {
   // Menus au doigt ; le bouton retour fait comme leur bouton « Retour ».
   for (const [bouton, ecran] of [['options', 'ecran-options'], ['grimoire', 'ecran-grimoire'], ['boutique', 'ecran-boutique']]) {
     await tapOn(page, `[data-testid=${bouton}]`);
-    await until(page, `${ecran} au toucher`, (s) => !!document.querySelector(`[data-testid=${s}]`), 8000, ecran);
+    // Sur l'émulateur lent, un toucher se perd parfois : on touche une seconde fois (comme kevblast).
+    const ouvert = (s) => !!document.querySelector(`[data-testid=${s}]`);
+    if (!(await page.waitForFunction(ouvert, ecran, { timeout: 6000 }).then(() => true, () => false))) {
+      console.log(`      ${ecran} pas encore ouvert : toucher perdu, on touche de nouveau`);
+      await tapOn(page, `[data-testid=${bouton}]`);
+    }
+    await until(page, `${ecran} au toucher`, ouvert, 8000, ecran);
     await retourVers(page, `retour depuis ${ecran} : titre`, () => !!document.querySelector('[data-testid=ecran-titre]'));
   }
 
-  // « Jouer » : l'histoire (première partie), les héros, les terres ; le retour remonte d'un cran.
+  // « Jouer » (toute première partie) : droit dans la Prairie, la main fantôme montre le geste.
   await tapOn(page, '[data-testid=jouer]');
-  await until(page, 'histoire au toucher de « Jouer »', () => !!document.querySelector('[data-testid=intro]'));
-  await retourVers(page, "retour sur l'histoire : titre", () => !!document.querySelector('[data-testid=ecran-titre]'));
-  await tapOn(page, '[data-testid=jouer]');
-  await until(page, 'histoire', () => !!document.querySelector('[data-testid=intro-ok]'));
-  await tapOn(page, '[data-testid=intro-ok]');
-  await until(page, 'héros', () => !!document.querySelector('[data-testid=ecran-heros]'));
-  await tapOn(page, '[data-testid=heros-mielle]');
-  await until(page, 'terres', () => !!document.querySelector('[data-testid=ecran-terres]'));
-  await shot('2-terres');
-  await retourVers(page, 'retour sur les terres : héros', () => !!document.querySelector('[data-testid=ecran-heros]'));
-  await tapOn(page, '[data-testid=heros-mielle]');
-  await until(page, 'terres', () => !!document.querySelector('[data-testid=terre-prairie]'));
-  await tapOn(page, '[data-testid=terre-prairie]');
   if (!(await until(page, 'la partie commence', () => window.__kev.etatRetour().ecran === 'game' && (window.__kev.world?.time ?? 0) > 0.3, 30000))) throw new Error('la partie n’a pas commencé');
+  await enJeu(page);
+  if (await until(page, 'main fantôme au premier lancement', () => !!document.querySelector('.coach:not(.hidden) [data-testid=main-guide]'), 8000)) check(true, 'main fantôme affichée au premier lancement (un seul toucher depuis le titre)');
+  await shot('2-guide');
 
   // Joystick tactile : un vrai glissement du doigt vers la droite déplace la gardienne.
   let bouge = false;
@@ -155,6 +151,19 @@ try {
   await until(page, 'résultats après « Abandonner »', () => !!document.querySelector('[data-testid=resultats]'), 10000);
   await retourVers(page, 'retour sur les résultats : titre', () => !!document.querySelector('[data-testid=ecran-titre]') && window.__kev.etatRetour().ecran === 'title');
   check((await page.evaluate(() => window.__kev.data.life.runs)) === 1, 'la partie abandonnée est comptée');
+  check(await page.evaluate(() => window.__kev.data.guide.moved === true), 'premier geste retenu : la main ne reviendra plus');
+
+  // Dès la deuxième nuit, « Jouer » ouvre les héros puis les terres ; le retour remonte d'un cran.
+  await tapOn(page, '[data-testid=jouer]');
+  await until(page, 'héros', () => !!document.querySelector('[data-testid=ecran-heros]'));
+  await retourVers(page, 'retour sur les héros : titre', () => !!document.querySelector('[data-testid=ecran-titre]'));
+  await tapOn(page, '[data-testid=jouer]');
+  await until(page, 'héros', () => !!document.querySelector('[data-testid=heros-mielle]'));
+  await tapOn(page, '[data-testid=heros-mielle]');
+  await until(page, 'terres', () => !!document.querySelector('[data-testid=ecran-terres]'));
+  await shot('7-terres');
+  await retourVers(page, 'retour sur les terres : héros', () => !!document.querySelector('[data-testid=ecran-heros]'));
+  await retourVers(page, 'retour sur les héros : titre', () => !!document.querySelector('[data-testid=ecran-titre]') && window.__kev.etatRetour().ecran === 'title');
   await sleep(800);
   await back();
   await sleep(2500);

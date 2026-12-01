@@ -22,7 +22,7 @@ export function shopView(save: SaveData, buy: (id: string) => void, refund: () =
     card.type = 'button';
     card.dataset.testid = `achat-${item.id}`;
     const pips = Array.from({ length: item.maxRank }, (_, i) => `<i class="${i < rank ? 'on' : ''}"></i>`).join('');
-    card.innerHTML = `<strong>${esc(item.name)}</strong><span>${esc(item.desc)}</span><div class="pips">${pips}</div><b class="cost">${cost === null ? 'Maximum' : `🍯 ${fmt(cost)}`}</b>`;
+    card.innerHTML = `<strong>${esc(item.name)}</strong><span>${esc(item.desc)}</span><div class="pips">${pips}</div><b class="cost">${cost === null ? '✦ Maximum' : `🍯 ${fmt(cost)}`}</b>${cost !== null && save.gold < cost ? `<span class="lack">Il manque ${fmt(cost - save.gold)} miel</span>` : ''}`;
     card.addEventListener('click', () => buy(item.id));
     grid.appendChild(card);
   }
@@ -47,6 +47,10 @@ export function grimoireView(save: SaveData, back: () => void): HTMLElement {
         const ok = save.achievements.includes(a.id);
         body.appendChild(el('div', `ach ${ok ? 'ok' : ''}`, `<b>${ok ? '✦' : '◇'} ${esc(a.name)}</b><span>${esc(a.desc)}</span>${a.reward ? `<em>${esc(a.reward)}</em>` : ''}`));
       }
+    } else if (which === 'histoire') {
+      body.appendChild(el('div', 'story', `<p class="kicker">Il y a trois nuits</p>
+        <p>Une gelée noire est tombée sur les prairies de Vergelune. Avec elle est venue <b>la Nuée</b> : des millions d'ailes sombres qui fanent tout ce qui brille.</p>
+        <p>Seule la Ruche-Mère résiste encore. Ses derniers gardiens, les <b>Apiculteurs de l'Aube</b>, doivent tenir quinze minutes chaque nuit, le temps que le soleil revienne.</p>`));
     } else if (which === 'nuee') {
       for (const e of ENEMIES) {
         const seen = save.seenEnemies.includes(e.id) || save.life.bossesKilled.includes(e.id);
@@ -66,7 +70,7 @@ export function grimoireView(save: SaveData, back: () => void): HTMLElement {
       body.appendChild(el('p', 'screen-sub', `Talents : ${PASSIVES.map((p) => esc(p.name)).join(' · ')}`));
     }
   };
-  for (const [id, label] of [['succes', 'Succès'], ['nuee', 'La Nuée'], ['recettes', 'Évolutions']] as const) {
+  for (const [id, label] of [['succes', 'Succès'], ['nuee', 'La Nuée'], ['recettes', 'Évolutions'], ['histoire', 'Histoire']] as const) {
     const b = button(label, 'tab', () => show(id));
     b.dataset.tab = id;
     tabs.appendChild(b);

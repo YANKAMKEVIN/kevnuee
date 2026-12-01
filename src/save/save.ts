@@ -20,6 +20,10 @@ export function memoryStore(): Store & { map: Map<string, string> } {
   };
 }
 
+const isObj = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
+const strArr = (x: unknown): string[] => (Array.isArray(x) ? x.filter((s): s is string => typeof s === 'string') : []);
+const num = (x: unknown, d: number): number => (typeof x === 'number' && Number.isFinite(x) ? x : d);
+
 type Migration = (data: Record<string, unknown>) => Record<string, unknown>;
 
 /** Migrations successives : la clé est la version de départ. */
@@ -29,6 +33,11 @@ export const MIGRATIONS: Record<number, Migration> = {
     const { honey, ...rest } = d as { honey?: number } & Record<string, unknown>;
     const settings = { ...(rest.settings as object | undefined), quality: 'auto' };
     return { ...rest, gold: typeof honey === 'number' ? honey : 0, run: null, settings };
+  },
+  // v2 → v3 : premier geste guidé. Qui a déjà joué une partie sait se déplacer et choisir.
+  2: (d) => {
+    const runs = isObj(d.life) ? num(d.life.runs, 0) : 0;
+    return { ...d, guide: { moved: runs > 0, chose: runs > 0 } };
   },
 };
 
@@ -41,10 +50,6 @@ export function migrate(v: number, data: Record<string, unknown>): Record<string
   }
   return cur;
 }
-
-const isObj = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
-const strArr = (x: unknown): string[] => (Array.isArray(x) ? x.filter((s): s is string => typeof s === 'string') : []);
-const num = (x: unknown, d: number): number => (typeof x === 'number' && Number.isFinite(x) ? x : d);
 
 /** Complète et assainit des données partielles avec les valeurs par défaut. */
 export function sanitize(raw: Record<string, unknown>): SaveData {
@@ -83,6 +88,10 @@ export function sanitize(raw: Record<string, unknown>): SaveData {
     seenEnemies: strArr(raw.seenEnemies),
     seenWeapons: strArr(raw.seenWeapons),
     run: validRun(raw.run) ? (raw.run as World) : null,
+    guide: {
+      moved: isObj(raw.guide) && raw.guide.moved === true,
+      chose: isObj(raw.guide) && raw.guide.chose === true,
+    },
   };
 }
 

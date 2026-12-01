@@ -61,6 +61,26 @@ describe('sauvegarde', () => {
     expect(() => migrate(0, {})).toThrow();
   });
 
+  it('migre une sauvegarde v2 : le premier geste guidé est acquis pour qui a déjà joué', () => {
+    const st = memoryStore();
+    const veteran = { gold: 50, life: { runs: 3 } };
+    st.map.set(SAVE_KEY, JSON.stringify({ v: 2, at: 0, sum: fnv1a(JSON.stringify(veteran)), data: veteran }));
+    expect(load(st).data.guide).toEqual({ moved: true, chose: true });
+    const novice = { gold: 0, life: { runs: 0 } };
+    st.map.set(SAVE_KEY, JSON.stringify({ v: 2, at: 0, sum: fnv1a(JSON.stringify(novice)), data: novice }));
+    expect(load(st).data.guide).toEqual({ moved: false, chose: false });
+  });
+
+  it('le premier geste appris est retenu, et une valeur abîmée ne le fait pas croire acquis', () => {
+    const st = memoryStore();
+    const d = defaultSave();
+    expect(d.guide).toEqual({ moved: false, chose: false });
+    d.guide.moved = true;
+    save(st, d);
+    expect(load(st).data.guide).toEqual({ moved: true, chose: false });
+    expect(sanitize({ guide: { moved: 'oui', chose: 1 } }).guide).toEqual({ moved: false, chose: false });
+  });
+
   it('assainit des valeurs absurdes', () => {
     const d = sanitize({ gold: -5, shop: { puissance: 'x', zone: 2.7 }, settings: { music: 9, joystick: 'bizarre' }, achievements: [1, 'ok'], run: { nope: true } });
     expect(d.gold).toBe(0);
