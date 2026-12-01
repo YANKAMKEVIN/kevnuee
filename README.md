@@ -13,6 +13,14 @@ Une gelée noire est tombée sur Vergelune et, avec elle, **la Nuée**. Les Apic
 - 4 terres de difficulté croissante : Prairie d'Ambre, Marais Cendré, Serre de Verre, Cœur de la Ruche.
 - Progression permanente : la Ruche (18 améliorations), 20 succès, grimoire (bestiaire, recettes d'évolution).
 
+## Prise en main (version 1.2.0)
+
+- **Accueil à un seul bouton doré** (« Jouer », ou « Reprendre » si une partie attend), sous le pouce ; la Ruche, le Grimoire et les Options passent en boutons discrets. L'histoire de Vergelune se lit dans le Grimoire (onglet « Histoire »).
+- **Un seul toucher avant de jouer** : la toute première partie part directement dans la Prairie d'Ambre avec Mielle. Dès la deuxième nuit, « Jouer » ouvre le choix du héros et de la terre.
+- **Premier geste guidé** : une main fantôme montre comment se déplacer, puis quelle carte toucher à la première montée de niveau. Elle ne prend aucun toucher et ne revient plus une fois le geste appris (retenu dans la sauvegarde, version 3).
+- **Fin de partie** : titres de victoire qui varient, une phrase qui nomme la performance ou la cause de la défaite, éléments qui arrivent en file toutes les 300 ms et, en dernier, le prochain cap à viser. « Revanche » relance en un toucher après une défaite.
+- Grille de qualité vérifiée par `tests/e2e/grille.spec.ts` (bouton principal à 72-79 % de la hauteur et d'au moins 240 × 52 px, premier geste en moins de 10 s, cibles d'au moins 44 px, contrastes) et `tests/unit/palette.test.ts` (contraste 4,5:1, daltonisme ΔE ≥ 10).
+
 ## Appli Android
 
 L'APK se télécharge depuis le téléphone : <https://github.com/yankamkevin/kevnuee/releases/latest/download/kevnuee.apk> (l'ouvrir, puis autoriser l'installation).
@@ -43,6 +51,7 @@ npm ci
 npm run dev        # développement
 npm run verify     # typage, lint, tests unitaires, build
 npm run e2e        # parcours Playwright (téléphone + ordinateur), dont une partie complète
+E2E_PORT=5741 npm run e2e   # même chose sur un autre port (machine partagée)
 npm run assets -- art/out   # convertit les illustrations peintes en WebP
 ```
 
