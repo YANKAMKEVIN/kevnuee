@@ -60,7 +60,13 @@ try {
   // Menus au doigt ; le bouton retour fait comme leur bouton « Retour ».
   for (const [bouton, ecran] of [['options', 'ecran-options'], ['grimoire', 'ecran-grimoire'], ['boutique', 'ecran-boutique']]) {
     await tapOn(page, `[data-testid=${bouton}]`);
-    await until(page, `${ecran} au toucher`, (s) => !!document.querySelector(`[data-testid=${s}]`), 8000, ecran);
+    // Sur l'émulateur lent, un toucher se perd parfois : on touche une seconde fois (comme kevblast).
+    const ouvert = (s) => !!document.querySelector(`[data-testid=${s}]`);
+    if (!(await page.waitForFunction(ouvert, ecran, { timeout: 6000 }).then(() => true, () => false))) {
+      console.log(`      ${ecran} pas encore ouvert : toucher perdu, on touche de nouveau`);
+      await tapOn(page, `[data-testid=${bouton}]`);
+    }
+    await until(page, `${ecran} au toucher`, ouvert, 8000, ecran);
     await retourVers(page, `retour depuis ${ecran} : titre`, () => !!document.querySelector('[data-testid=ecran-titre]'));
   }
 
