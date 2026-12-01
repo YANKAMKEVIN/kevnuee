@@ -4,7 +4,9 @@ import { heroDef } from '../data/heroes';
 import { passiveDef } from '../data/passives';
 import { stageDef } from '../data/stages';
 import { weaponDef } from '../data/weapons';
+import { endingButtons, endingOf, endingTitle, nextReward, performanceLine } from '../meta/praise';
 import type { RunOutcome } from '../meta/progress';
+import type { SaveData } from '../save/schema';
 import type { World } from '../sim/state';
 import { art, button, el, esc, fmt } from './dom';
 import { iconUrl } from './icons';
@@ -91,35 +93,48 @@ export function pauseView(w: World, resume: () => void, quit: () => void, option
   return box;
 }
 
-export function resultsView(w: World, out: RunOutcome, onDone: () => void, onRetry: () => void): HTMLElement {
-  const win = w.phase === 'victory';
-  const box = el('div', `panel results ${win ? 'win' : 'lose'}`);
+export function resultsView(w: World, out: RunOutcome, save: SaveData, quit: boolean, onDone: () => void, onRetry: () => void): HTMLElement {
+  const ending = endingOf(w, quit);
+  const box = el('div', `panel results file ${ending === 'victoire' ? 'win' : 'lose'}`);
   box.dataset.testid = 'resultats';
+  box.dataset.fin = ending;
   const st = stageDef(w.stage);
   box.style.setProperty('--art', `url(${art(st.art)})`);
-  box.appendChild(el('h2', 'title-deco big', win ? "L'Aube se lève" : 'La Nuée t’a emporté'));
-  box.appendChild(el('p', 'sub', win ? `${esc(st.name)} est libérée de la Nuée.` : `Tu as tenu ${formatTime(w.time)} sur ${esc(st.name)}.`));
+  // Les éléments arrivent en file, toutes les 300 ms ; ce qui attend le joueur vient en dernier.
+  let rank = 0;
+  const queue = (e: HTMLElement, testId?: string): void => {
+    e.style.setProperty('--i', String(rank++));
+    if (testId) e.dataset.testid = testId;
+    box.appendChild(e);
+  };
+  queue(el('h2', 'title-deco big', esc(endingTitle(ending, w))), 'titre-fin');
+  queue(el('p', 'sub feat', esc(performanceLine(ending, w, st.name))), 'exploit');
   const stats = el('div', 'stats');
   const cell = (k: string, v: string): string => `<div><span>${k}</span><b>${v}</b></div>`;
   stats.innerHTML = cell('Temps', formatTime(w.time)) + cell('Niveau', String(w.player.level)) + cell('Ennemis', fmt(w.kills)) + cell('Miel', `+${fmt(out.gold)}`);
-  box.appendChild(stats);
+  queue(stats);
   const table = el('div', 'dmg-table');
   const weapons = [...w.player.weapons].sort((a, b) => b.damage - a.damage);
   for (const o of weapons) {
     table.appendChild(el('div', 'dmg-row', `<img src="${iconUrl('weapon', o.id, 48)}" alt=""><span>${esc(weaponDef(o.id).name)}</span><b>${fmt(o.damage)}</b><small>${fmt(o.kills)} ×</small>`));
   }
-  box.appendChild(table);
+  queue(table);
   if (out.newAchievements.length) {
     const ach = el('div', 'new-ach');
-    ach.appendChild(el('h3', '', 'Succès débloqués'));
+    ach.appendChild(el('h3', '', '✦ Succès débloqués'));
     for (const id of out.newAchievements) {
       const a = ACHIEVEMENTS.find((x) => x.id === id);
       if (a) ach.appendChild(el('p', '', `<b>${esc(a.name)}</b>${a.reward ? ` · ${esc(a.reward)}` : ''}`));
     }
-    box.appendChild(ach);
+    queue(ach);
   }
-  const row = el('div', 'row');
-  row.append(button('Rejouer', '', onRetry, 'rejouer'), button('Retour au camp', 'primary', onDone, 'retour'));
+  queue(el('p', 'reward', `<span aria-hidden="true">➜</span> ${esc(nextReward(save, out.newAchievements))}`), 'suite');
+  // Les boutons, eux, sont là tout de suite : on relance en un toucher.
+  const b = endingButtons(ending);
+  const retry = button(esc(b.retry), b.primary === 'rejouer' ? 'primary wide' : 'ghost', onRetry, 'rejouer');
+  const camp = button(esc(b.camp), b.primary === 'retour' ? 'primary wide' : 'ghost', onDone, 'retour');
+  const row = el('div', 'end-actions');
+  row.append(...(b.primary === 'rejouer' ? [retry, camp] : [camp, retry]));
   box.appendChild(row);
   return box;
 }
