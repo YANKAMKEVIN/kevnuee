@@ -7,16 +7,12 @@ test.beforeEach(async ({ page }) => {
   await page.reload();
 });
 
-test('parcours joueur : intro, héros, terre, déplacement, montée de niveau, pause, abandon, résultats', async ({ page }) => {
+test('parcours joueur : entrée directe, déplacement, montée de niveau, pause, abandon, résultats, héros et terres', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await expect(page.getByTestId('ecran-titre')).toBeVisible();
+  // Toute première partie : « Jouer » mène droit dans la Prairie, avec la gardienne par défaut.
   await page.getByTestId('jouer').click();
-  await page.getByTestId('intro-ok').click();
-  await expect(page.getByTestId('heros-bran')).toHaveClass(/locked/);
-  await page.getByTestId('heros-ambre').click();
-  await expect(page.getByTestId('terre-marais')).toHaveClass(/locked/);
-  await page.getByTestId('terre-prairie').click();
   await expect(page.getByTestId('jeu')).toBeVisible();
   await expect.poll(async () => (await world(page))?.time ?? 0).toBeGreaterThan(0.5);
 
@@ -62,6 +58,15 @@ test('parcours joueur : intro, héros, terre, déplacement, montée de niveau, p
   await page.getByTestId('retour').click();
   await expect(page.getByTestId('ecran-titre')).toBeVisible();
   await expect(page.getByTestId('reprendre-partie')).toHaveCount(0);
+
+  // Dès la deuxième nuit, « Jouer » ouvre le choix du héros puis de la terre.
+  await page.getByTestId('jouer').click();
+  await expect(page.getByTestId('heros-bran')).toHaveClass(/locked/);
+  await page.getByTestId('heros-ambre').click();
+  await expect(page.getByTestId('terre-marais')).toHaveClass(/locked/);
+  await page.getByTestId('terre-prairie').click();
+  await expect(page.getByTestId('jeu')).toBeVisible();
+  await expect.poll(async () => (await world(page))?.time ?? 0).toBeGreaterThan(0.3);
   expect(errors).toEqual([]);
 });
 
@@ -82,9 +87,6 @@ test('menus : boutique, grimoire, options persistent', async ({ page }) => {
 test('une partie interrompue (onglet rechargé) peut être reprise', async ({ page }) => {
   await page.goto('/?graine=4');
   await page.getByTestId('jouer').click();
-  await page.getByTestId('intro-ok').click();
-  await page.getByTestId('heros-mielle').click();
-  await page.getByTestId('terre-prairie').click();
   await expect.poll(async () => (await world(page))?.time ?? 0).toBeGreaterThan(3);
   await page.getByTestId('pause').click();
   const t = (await world(page))?.time ?? 0;
