@@ -11,6 +11,15 @@ import { drawFx, drawPersistent, drawProj } from './weaponsfx';
 /** Plus petite dimension visible, en unités du monde. */
 export const VIEW_MIN = 480;
 
+/**
+ * La caméra du rendu cadre plus serré que la zone simulée (`w.view`) : le héros et la horde se lisent
+ * mieux sur téléphone, sans rien changer aux règles (apparitions, visée, aimant restent calculés sur
+ * la zone simulée, un peu plus large que l'écran).
+ */
+export const CAMERA_CLOSER = 1.25;
+/** Le héros est dessiné plus grand que son corps simulé : il reste net au milieu de la horde. */
+export const HERO_DRAW = 1.3;
+
 export interface RenderOptions {
   shake: boolean;
   damageNumbers: boolean;
@@ -119,11 +128,11 @@ export class Renderer {
       sx = (Math.random() - 0.5) * 10 * this.shakeT;
       sy = (Math.random() - 0.5) * 10 * this.shakeT;
     }
-    const scale = this.zoom * this.dpr;
+    const scale = this.zoom * CAMERA_CLOSER * this.dpr;
     const camX = pl.x + sx;
     const camY = pl.y + sy;
-    const hw = w.view.hw;
-    const hh = w.view.hh;
+    const hw = w.view.hw / CAMERA_CLOSER;
+    const hh = w.view.hh / CAMERA_CLOSER;
     ctx.setTransform(scale, 0, 0, scale, (this.cssW * this.dpr) / 2 - camX * scale, (this.cssH * this.dpr) / 2 - camY * scale);
     // Sol (motif raccordé qui suit la caméra).
     if (this.ground) {
@@ -169,9 +178,11 @@ export class Renderer {
     // Héros (clignote pendant l'invulnérabilité).
     const frame = pl.moving ? ((t * 10) | 0) & 3 : 0;
     if (!(pl.invuln > 0 && ((t * 20) | 0) % 2 === 0)) {
+      // Halo chaud sous les pieds : le héros se détache du sol et de la Nuée.
+      glowDot(ctx, pl.x, pl.y + 6, 34, 'rgba(255,214,120,0.35)');
       ctx.save();
       ctx.translate(pl.x, pl.y);
-      if (pl.fx < -0.1) ctx.scale(-1, 1);
+      ctx.scale(pl.fx < -0.1 ? -HERO_DRAW : HERO_DRAW, HERO_DRAW);
       this.blit(this.bank.heroFrame(frame), 0, 0);
       ctx.restore();
     }
@@ -202,7 +213,7 @@ export class Renderer {
     const W = this.canvas.width;
     const H = this.canvas.height;
     const R = Math.hypot(W, H) / 2;
-    const g = ctx.createRadialGradient(W / 2, H / 2, R * 0.35, W / 2, H / 2, R);
+    const g = ctx.createRadialGradient(W / 2, H / 2, R * 0.5, W / 2, H / 2, R * 1.05);
     g.addColorStop(0, 'rgba(0,0,0,0)');
     g.addColorStop(1, this.stage.palette.fog);
     ctx.fillStyle = g;

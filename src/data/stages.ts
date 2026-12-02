@@ -74,7 +74,7 @@ export const STAGES: StageDef[] = [
     id: 'prairie', name: "Prairie d'Ambre", subtitle: 'Terre I', art: 'prairie', music: 0,
     desc: "Les ruches dorées de la prairie tiennent encore. La Nuée arrive par l'est.",
     hpMul: 1, spawnMul: 1, goldMul: 1,
-    palette: { ground: '#3f3a22', ground2: '#52492a', accent: '#f2c45a', accent2: '#6f8a3a', enemyTint: '#2a1d3d', fog: 'rgba(28,20,64,0.55)' },
+    palette: { ground: '#6b6137', ground2: '#7d7040', accent: '#f2c45a', accent2: '#6f8a3a', enemyTint: '#2a1d3d', fog: 'rgba(28,20,64,0.55)' },
     waves: waves([
       [[['moucheron', 3], ['fane', 2]], 8, 1.0],
       [[['moucheron', 2], ['fane', 3]], 22, 1.6],
@@ -98,7 +98,7 @@ export const STAGES: StageDef[] = [
     id: 'marais', name: 'Marais Cendré', subtitle: 'Terre II', art: 'marais', music: 1, unlock: 'clear_prairie',
     desc: 'La brume grise étouffe les feux follets. Les tisseuses guettent sur les pontons.',
     hpMul: 1.35, spawnMul: 1.15, goldMul: 1.3,
-    palette: { ground: '#2c3036', ground2: '#3a4046', accent: '#c9b27a', accent2: '#6b7d6a', enemyTint: '#1e2433', fog: 'rgba(30,28,46,0.62)' },
+    palette: { ground: '#52555a', ground2: '#5d6267', accent: '#c9b27a', accent2: '#6b7d6a', enemyTint: '#1e2433', fog: 'rgba(30,28,46,0.62)' },
     waves: waves([
       [[['moucheron', 3], ['tisseuse', 1], ['fane', 2]], 16, 1.4],
       [[['fane', 3], ['tisseuse', 1], ['sac', 1]], 26, 1.8],
@@ -122,7 +122,7 @@ export const STAGES: StageDef[] = [
     id: 'serre', name: 'Serre de Verre', subtitle: 'Terre III', art: 'serre', music: 2, unlock: 'clear_marais',
     desc: "Sous les arches de fer, les plantes géantes ont été rongées. Les guêpes nichent dans le verre brisé.",
     hpMul: 1.75, spawnMul: 1.3, goldMul: 1.6,
-    palette: { ground: '#1d3532', ground2: '#26453f', accent: '#9fe0d0', accent2: '#e7b964', enemyTint: '#1a2033', fog: 'rgba(14,26,40,0.6)' },
+    palette: { ground: '#465957', ground2: '#4d6662', accent: '#9fe0d0', accent2: '#e7b964', enemyTint: '#1a2033', fog: 'rgba(14,26,40,0.6)' },
     waves: waves([
       [[['guepe', 2], ['moucheron', 3]], 18, 1.6],
       [[['guepe', 3], ['fane', 2]], 28, 2],
@@ -146,7 +146,7 @@ export const STAGES: StageDef[] = [
     id: 'coeur', name: 'Cœur de la Ruche', subtitle: 'Terre IV', art: 'coeur', music: 3, unlock: 'clear_serre',
     desc: 'La Ruche-Mère est presque perdue. Ici, la Nuée ne recule devant rien.',
     hpMul: 2.3, spawnMul: 1.45, goldMul: 2.2,
-    palette: { ground: '#4a2f12', ground2: '#5e3c16', accent: '#ffcf5a', accent2: '#7a3f8f', enemyTint: '#24102e', fog: 'rgba(36,12,48,0.6)' },
+    palette: { ground: '#6b543d', ground2: '#7b5f40', accent: '#ffcf5a', accent2: '#7a3f8f', enemyTint: '#24102e', fog: 'rgba(36,12,48,0.6)' },
     waves: waves([
       [[['moucheron', 4], ['fane', 2], ['guepe', 1]], 24, 2],
       [[['fane', 3], ['guepe', 2], ['sac', 1]], 34, 2.4],
