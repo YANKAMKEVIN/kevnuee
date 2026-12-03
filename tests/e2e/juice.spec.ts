@@ -1,10 +1,10 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 // La ruche qui récompense : la première montée de niveau est mise en scène (onde dorée avant les cartes),
 // les cartes arrivent teintées selon ce qu'elles offrent, les coups font sauter des nombres et les ennemis
 // abattus éclatent en miel.
 type Juice = { levelWaves: number; numbers: number; drops: number } | null;
-const juice = (page: import('@playwright/test').Page) =>
+const juice = (page: Page) =>
   page.evaluate(() => (window as unknown as { __kev: { juice: Juice } }).__kev.juice);
 
 test.beforeEach(async ({ page }) => {
