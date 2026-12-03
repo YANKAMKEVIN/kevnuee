@@ -1,4 +1,5 @@
 import type { Ctx } from './canvas';
+import { numberPop, numberStyle } from './juice';
 
 interface Part {
   x: number;
@@ -15,15 +16,27 @@ interface Part {
 interface Num {
   x: number;
   y: number;
+  vx: number;
+  vy: number;
   v: number;
   life: number;
-  big: boolean;
+  crit: boolean;
+}
+
+interface Ring {
+  x: number;
+  y: number;
+  r: number;
+  life: number;
+  max: number;
+  color: string;
 }
 
 /** Particules et nombres de dégâts : purement visuels, plafonnés pour le mobile. */
 export class Particles {
   private parts: Part[] = [];
   private nums: Num[] = [];
+  private rings: Ring[] = [];
   maxParts = 360;
   maxNums = 50;
 
@@ -35,9 +48,17 @@ export class Particles {
     }
   }
 
-  number(x: number, y: number, v: number): void {
+  /** Nombre de dégâts qui jaillit en arc (vers la gauche ou la droite) puis retombe. */
+  number(x: number, y: number, v: number, crit = false): void {
     if (this.nums.length >= this.maxNums) this.nums.shift();
-    this.nums.push({ x: x + (Math.random() - 0.5) * 10, y, v, life: 0.7, big: v >= 50 });
+    const side = Math.random() < 0.5 ? -1 : 1;
+    this.nums.push({ x: x + side * 4, y: y - 6, vx: side * (14 + Math.random() * 18), vy: -70 - Math.random() * 25, v, life: 0.75, crit });
+  }
+
+  /** Anneau qui s'élargit et s'efface (éclat d'un ennemi abattu). */
+  ring(x: number, y: number, r: number, color: string, life = 0.3): void {
+    if (this.rings.length >= 40) this.rings.shift();
+    this.rings.push({ x, y, r, life, max: life, color });
   }
 
   update(dt: number): void {
@@ -51,8 +72,13 @@ export class Particles {
     this.parts = this.parts.filter((p) => p.life > 0);
     for (const n of this.nums) {
       n.life -= dt;
-      n.y -= 40 * dt;
+      n.x += n.vx * dt;
+      n.y += n.vy * dt;
+      n.vy += 160 * dt;
+      n.vx *= 1 - 2 * dt;
     }
+    for (const r of this.rings) r.life -= dt;
+    this.rings = this.rings.filter((r) => r.life > 0);
     this.nums = this.nums.filter((n) => n.life > 0);
   }
 
@@ -66,18 +92,29 @@ export class Particles {
       ctx.fill();
       ctx.globalCompositeOperation = 'source-over';
     }
+    for (const r of this.rings) {
+      const k = 1 - r.life / r.max;
+      ctx.globalAlpha = (1 - k) * 0.9;
+      ctx.strokeStyle = r.color;
+      ctx.lineWidth = 3 * (1 - k) + 0.5;
+      ctx.beginPath();
+      ctx.arc(r.x, r.y, r.r * (0.35 + 0.65 * (1 - (1 - k) ** 2)), 0, Math.PI * 2);
+      ctx.stroke();
+    }
     ctx.globalAlpha = 1;
     if (!showNumbers) return;
     ctx.textAlign = 'center';
     ctx.lineJoin = 'round';
     for (const n of this.nums) {
-      ctx.globalAlpha = Math.min(1, n.life / 0.3);
-      ctx.font = `${n.big ? 800 : 700} ${n.big ? 15 : 11}px Nunito, sans-serif`;
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = 'rgba(20,10,35,0.9)';
-      ctx.strokeText(String(n.v), n.x, n.y);
-      ctx.fillStyle = n.big ? '#ffd27a' : '#fff4dc';
-      ctx.fillText(String(n.v), n.x, n.y);
+      const st = numberStyle(n.v, n.crit);
+      const pop = numberPop(0.75 - n.life);
+      ctx.globalAlpha = Math.min(1, n.life / 0.25);
+      ctx.font = `${st.weight} ${Math.round(st.size * pop * 10) / 10}px Nunito, sans-serif`;
+      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = 'rgba(20,10,35,0.92)';
+      ctx.strokeText(st.text, n.x, n.y);
+      ctx.fillStyle = st.color;
+      ctx.fillText(st.text, n.x, n.y);
     }
     ctx.globalAlpha = 1;
   }
@@ -85,6 +122,7 @@ export class Particles {
   clear(): void {
     this.parts.length = 0;
     this.nums.length = 0;
+    this.rings.length = 0;
   }
 
   get count(): number {

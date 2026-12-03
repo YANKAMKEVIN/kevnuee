@@ -11,6 +11,8 @@ export interface Settings {
   sfx: number;
   shake: boolean;
   damageNumbers: boolean;
+  /** Vibrations du téléphone aux grands moments (montée de niveau, boss, coffre…). */
+  vibrations: boolean;
   /** Joystick flottant (là où le pouce se pose) ou fixe en bas à gauche. */
   joystick: 'flottant' | 'fixe';
   quality: 'auto' | 'haute' | 'economie';
@@ -45,7 +47,7 @@ export function defaultSave(): SaveData {
     shop: {},
     achievements: [],
     life: { kills: 0, runs: 0, victories: 0, bestTime: {}, bossesKilled: [], evolutions: [], goldEarned: 0, bestLevel: 0, heroWins: [] },
-    settings: { music: 0.6, sfx: 0.8, shake: true, damageNumbers: true, joystick: 'flottant', quality: 'auto' },
+    settings: { music: 0.6, sfx: 0.8, shake: true, damageNumbers: true, vibrations: true, joystick: 'flottant', quality: 'auto' },
     lastHero: 'mielle',
     lastStage: 'prairie',
     seenEnemies: [],

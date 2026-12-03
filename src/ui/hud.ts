@@ -53,6 +53,15 @@ export class Hud {
     $('.pausebtn', this.root).addEventListener('pointerdown', (e) => e.stopPropagation());
   }
 
+  /** Montée de niveau : la barre d'expérience et l'étiquette « Niv. » éclatent en doré. */
+  levelPop(): void {
+    const bar = this.xp.parentElement;
+    if (!bar) return;
+    bar.classList.remove('lvl-pop');
+    void bar.offsetWidth;
+    bar.classList.add('lvl-pop');
+  }
+
   showWarning(text: string): void {
     this.warn.textContent = text;
     this.warn.classList.remove('show');
@@ -63,7 +72,9 @@ export class Hud {
 
   update(w: World, dt: number): void {
     const p = w.player;
-    this.xp.style.transform = `scaleX(${Math.min(1, p.xp / p.xpNext)})`;
+    const fill = Math.min(1, p.xp / p.xpNext);
+    this.xp.style.transform = `scaleX(${fill})`;
+    this.xp.parentElement?.classList.toggle('xp-near', fill >= 0.85);
     this.hp.style.transform = `scaleX(${Math.max(0, p.hp / p.stats.maxHp)})`;
     if (this.warnT > 0) {
       this.warnT -= dt;

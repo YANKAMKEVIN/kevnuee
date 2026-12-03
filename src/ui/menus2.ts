@@ -101,7 +101,7 @@ export function optionsView(s: Settings, change: (s: Settings) => void, back: ()
     row.appendChild(input);
     form.appendChild(row);
   };
-  const toggle = (label: string, key: 'shake' | 'damageNumbers'): void => {
+  const toggle = (label: string, key: 'shake' | 'damageNumbers' | 'vibrations'): void => {
     const row = el('label', 'opt', `<span>${label}</span>`);
     const input = el('input');
     input.type = 'checkbox';
@@ -127,6 +127,7 @@ export function optionsView(s: Settings, change: (s: Settings) => void, back: ()
   range('Effets sonores', 'sfx');
   toggle('Secousses d’écran', 'shake');
   toggle('Nombres de dégâts', 'damageNumbers');
+  toggle('Vibrations', 'vibrations');
   select('Joystick tactile', 'joystick', [['flottant', 'Flottant (sous le pouce)'], ['fixe', 'Fixe (en bas à gauche)']]);
   select('Qualité graphique', 'quality', [['auto', 'Automatique'], ['haute', 'Haute'], ['economie', 'Économie de batterie']]);
   v.appendChild(form);

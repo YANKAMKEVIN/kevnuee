@@ -80,6 +80,7 @@ export function sanitize(raw: Record<string, unknown>): SaveData {
       sfx: Math.min(1, Math.max(0, num(settings.sfx, d.settings.sfx))),
       shake: typeof settings.shake === 'boolean' ? settings.shake : d.settings.shake,
       damageNumbers: typeof settings.damageNumbers === 'boolean' ? settings.damageNumbers : d.settings.damageNumbers,
+      vibrations: typeof settings.vibrations === 'boolean' ? settings.vibrations : d.settings.vibrations,
       joystick: settings.joystick === 'fixe' ? 'fixe' : 'flottant',
       quality: settings.quality === 'haute' || settings.quality === 'economie' ? settings.quality : 'auto',
     },

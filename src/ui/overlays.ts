@@ -11,6 +11,7 @@ import type { World } from '../sim/state';
 import { art, button, el, esc, fmt } from './dom';
 import { iconUrl } from './icons';
 import { choiceText, evolutionHint } from './text';
+import { cardTone } from '../render/juice';
 
 export interface LevelUpActions {
   choose: (i: number) => void;
@@ -22,6 +23,7 @@ export interface LevelUpActions {
 export function levelUpView(w: World, a: LevelUpActions): HTMLElement {
   const p = w.player;
   const box = el('div', 'panel levelup');
+  box.appendChild(el('div', 'levelup-rays'));
   box.dataset.testid = 'levelup';
   box.appendChild(el('h2', 'title-deco', `Niveau ${p.level - w.pendingLevels + 1}`));
   box.appendChild(el('p', 'sub', 'La ruche t’offre un présent. Choisis :'));
@@ -29,8 +31,9 @@ export function levelUpView(w: World, a: LevelUpActions): HTMLElement {
   const list = el('div', 'choices');
   w.offer.forEach((c, i) => {
     const t = choiceText(c);
-    const card = el('button', 'choice');
+    const card = el('button', `choice tone-${cardTone(c.kind, 'level' in c ? Number(c.level) : 1)}`);
     card.type = 'button';
+    card.style.setProperty('--i', String(i));
     card.dataset.testid = `choix-${i}`;
     const icon = t.icon ? `<img src="${iconUrl(t.icon, t.id, 96)}" alt="">` : `<span class="bonus-icon">${t.id === 'gold' ? '🍯' : '✚'}</span>`;
     const hint = c.kind === 'weapon' && c.level === 1 ? `<small class="hint">${esc(evolutionHint(c.id))}</small>` : '';
