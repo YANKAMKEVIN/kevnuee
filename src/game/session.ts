@@ -1,5 +1,6 @@
 import type { Audio } from '../audio/audio';
 import { autopilot, bestChoice } from '../bot/autopilot';
+import { introDelay, vibeFor } from '../render/juice';
 import { enemyDef } from '../data/enemies';
 import { stageDef } from '../data/stages';
 import { weaponDef } from '../data/weapons';
@@ -50,6 +51,9 @@ export class Session {
   private saveT = 0;
   private botT = 0;
   private ended = false;
+  /** Temps réel écoulé depuis l'entrée dans la phase de montée de niveau (mise en scène avant les cartes). */
+  private introT = 0;
+  private readonly reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   constructor(parent: HTMLElement, world: World, private audio: Audio, private hooks: SessionHooks, private opts: SessionOptions) {
     this.world = world;
@@ -76,6 +80,10 @@ export class Session {
     document.addEventListener('visibilitychange', this.onVisibility);
     audio.startMusic(stageDef(world.stage).music);
     if (world.time < 1) this.hud.showWarning(`${stageDef(world.stage).name} · tiens 15 minutes`);
+  }
+
+  get juice(): { levelWaves: number; numbers: number; drops: number } {
+    return { ...this.renderer.juiceStats };
   }
 
   applySettings(s: Settings): void {
@@ -126,7 +134,7 @@ export class Session {
     }
     this.syncPhase(real);
     this.syncGuide();
-    this.renderer.render(w, this.paused || w.phase !== 'play' ? 0 : real);
+    this.renderer.render(w, this.paused || w.phase !== 'play' ? 0 : real, this.paused ? 0 : real);
     this.hud.update(w, real);
     this.renderer.frameTime(performance.now() - t0, w);
   };
@@ -141,12 +149,12 @@ export class Session {
         case 'kill': kills++; break;
         case 'hit': this.audio.play('hit', 0.9 + Math.random() * 0.3); break;
         case 'pickup': this.audio.play(ev.kind === 'xp' ? 'gem' : ev.kind === 'gold' ? 'gold' : 'chest', 1 + Math.min(0.6, (w.player.xp / w.player.xpNext) * 0.6)); break;
-        case 'hurt': this.audio.play('hurt'); break;
-        case 'levelup': this.audio.play('levelup'); break;
-        case 'chest': this.audio.play('chest'); break;
-        case 'evolve': this.audio.play('evolve'); this.hud.showWarning(`Évolution : ${weaponDef(ev.id).name} !`); break;
-        case 'boss': this.audio.play('boss'); this.hud.showWarning(`${enemyDef(ev.id).name} approche !`); break;
-        case 'bossDown': this.hud.showWarning(`${enemyDef(ev.id).name} est vaincue !`.replace('Bourdon de Ronces est vaincue', 'Bourdon de Ronces est vaincu')); break;
+        case 'hurt': this.audio.play('hurt'); this.buzz('hurt'); break;
+        case 'levelup': this.audio.play('levelup'); this.buzz('levelup'); this.hud.levelPop(); break;
+        case 'chest': this.audio.play('chest'); this.buzz('chest'); break;
+        case 'evolve': this.audio.play('evolve'); this.buzz('evolve'); this.hud.showWarning(`Évolution : ${weaponDef(ev.id).name} !`); break;
+        case 'boss': this.audio.play('boss'); this.buzz('boss'); this.hud.showWarning(`${enemyDef(ev.id).name} approche !`); break;
+        case 'bossDown': this.buzz('bossDown'); this.hud.showWarning(`${enemyDef(ev.id).name} est vaincue !`.replace('Bourdon de Ronces est vaincue', 'Bourdon de Ronces est vaincu')); break;
         case 'revive': this.hud.showWarning('La ruche te relève !'); break;
         case 'warn': this.hud.showWarning(ev.text); break;
         default: break;
@@ -154,6 +162,16 @@ export class Session {
     }
     if (kills) this.audio.play('kill', 0.8 + Math.random() * 0.4);
     w.events.length = 0;
+  }
+
+  /** Vibration du téléphone (réglage « Vibrations », jamais pour le pilote automatique). */
+  private buzz(kind: Parameters<typeof vibeFor>[0]): void {
+    if (this.opts.bot || !this.opts.settings.vibrations) return;
+    try {
+      navigator.vibrate?.(vibeFor(kind));
+    } catch {
+      /* navigateur sans vibration */
+    }
   }
 
   /** Premier geste guidé : la main suit l'étape en cours et s'efface pour de bon une fois le geste fait. */
@@ -182,6 +200,12 @@ export class Session {
         else closeChest(w);
       }
     }
+    if (w.phase === 'levelup' && !this.shownPhase.startsWith('levelup')) {
+      // Mise en scène : l'onde dorée se déploie un instant avant que les cartes s'ouvrent.
+      if (!this.paused) this.introT += real;
+      if (this.introT < introDelay(this.reduced, this.opts.bot)) return;
+    }
+    if (w.phase !== 'levelup') this.introT = 0;
     if (key === this.shownPhase || this.paused) return;
     this.shownPhase = key;
     if (w.phase === 'levelup') {

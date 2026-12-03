@@ -13,6 +13,19 @@ Une gelée noire est tombée sur Vergelune et, avec elle, **la Nuée**. Les Apic
 - 4 terres de difficulté croissante : Prairie d'Ambre, Marais Cendré, Serre de Verre, Cœur de la Ruche.
 - Progression permanente : la Ruche (18 améliorations), 20 succès, grimoire (bestiaire, recettes d'évolution).
 
+## La ruche qui récompense (version 1.3.0)
+
+La première montée de niveau arrive vers 9 secondes : elle est maintenant un moment, comme dans les meilleurs survivors.
+
+- **Onde dorée** : quand la jauge est pleine, une onde de miel part du héros, une colonne de lumière monte et des étincelles jaillissent. Les cartes s'ouvrent 0,6 s plus tard, tout de suite en mouvement réduit.
+- **Cartes qui arrivent** : le titre « Niveau N » jaillit sur des rayons qui tournent, les cartes montent l'une après l'autre (90 ms d'écart) puis un reflet les balaie. Chaque carte est teintée selon ce qu'elle offre : or pour une nouvelle arme, bleu pour un nouveau talent, vert pour une montée de niveau. L'étiquette écrite reste, la couleur n'est jamais seule.
+- **Jauge d'expérience** : plus épaisse, elle pulse en doré quand elle approche du niveau suivant et éclate à la montée.
+- **Nombres de dégâts** : ils jaillissent en arc et retombent, plus gros pour un gros coup. Le coup critique est orange et porte un « ! ».
+- **Éclats de miel** : chaque ennemi abattu éclate en gouttes dorées lumineuses et en un anneau. Les élites et les boss en lâchent bien plus.
+- **Vibrations** (nouveau réglage « Vibrations », actif par défaut) : montée de niveau, coffre, évolution, arrivée et chute d'un boss, coup reçu. Jamais pour le pilote automatique.
+
+Calculs purs dans `src/render/juice.ts` (`tests/unit/juice.test.ts`). `tests/e2e/juice.spec.ts` vérifie sur téléphone et ordinateur que l'onde part avant les cartes, que les cartes sont teintées et d'au moins 48 px de haut, et que nombres et éclats apparaissent.
+
 ## Prise en main (version 1.2.0)
 
 - **Accueil à un seul bouton doré** (« Jouer », ou « Reprendre » si une partie attend), sous le pouce ; la Ruche, le Grimoire et les Options passent en boutons discrets. L'histoire de Vergelune se lit dans le Grimoire (onglet « Histoire »).

@@ -46,6 +46,11 @@ export class App {
     return this.save;
   }
 
+  /** Compteurs du retour de jeu (tests de bout en bout). */
+  get juice(): { levelWaves: number; numbers: number; drops: number } | null {
+    return this.session?.juice ?? null;
+  }
+
   get world(): World | null {
     return this.session?.world ?? null;
   }

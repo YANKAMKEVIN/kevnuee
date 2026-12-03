@@ -7,6 +7,7 @@ import { decorAround, drawDecor, paintGround, TILE } from './ground';
 import { Particles } from './particles';
 import { SpriteBank, type Sprite } from './sprites';
 import { drawFx, drawPersistent, drawProj } from './weaponsfx';
+import { honeyDrops, levelWave } from './juice';
 
 /** Plus petite dimension visible, en unités du monde. */
 export const VIEW_MIN = 480;
@@ -37,6 +38,11 @@ export class Renderer {
   private shakeT = 0;
   private hurtT = 0;
   private flashT = 0;
+  /** Âge (s, temps réel) de la mise en scène de la montée de niveau ; négatif = rien en cours. */
+  private lvlAge = -1;
+  private lvlBurst = false;
+  /** Compteurs pour les tests de bout en bout. */
+  readonly juiceStats = { levelWaves: 0, numbers: 0, drops: 0 };
   private zoom = 1;
   private dpr = 1;
   private cssW = 1;
@@ -88,12 +94,20 @@ export class Renderer {
     for (const ev of events) {
       switch (ev.k) {
         case 'hit':
-          if (this.opts.damageNumbers) this.particles.number(ev.x, ev.y, ev.dmg);
+          if (this.opts.damageNumbers) {
+            this.particles.number(ev.x, ev.y, ev.dmg, ev.crit);
+            this.juiceStats.numbers++;
+          }
           break;
         case 'kill': {
           const def = ENEMIES[ev.type];
           const n = def?.boss ? 60 : def?.elite ? 24 : 5;
           this.particles.burst(ev.x, ev.y, n, def?.boss ? '#ffcf5a' : '#8a6bb0', def?.boss ? 220 : 80, def?.boss ? 5 : 2.5);
+          // Éclat de miel : gouttes dorées lumineuses et anneau, la Nuée se défait en douceur.
+          const drops = honeyDrops(def?.boss ? 'boss' : def?.elite ? 'elite' : 'normal');
+          this.particles.burst(ev.x, ev.y, drops, '#ffc94d', def?.boss ? 200 : 110, def?.boss ? 3.4 : 2.2, true);
+          this.particles.ring(ev.x, ev.y, def?.boss ? 90 : def?.elite ? 40 : 22, 'rgba(255,214,120,0.9)', def?.boss ? 0.6 : 0.28);
+          this.juiceStats.drops += drops;
           if (def?.boss) { this.shakeT = 0.6; this.flashT = 0.4; }
           break;
         }
@@ -102,8 +116,12 @@ export class Renderer {
           this.shakeT = Math.max(this.shakeT, 0.15);
           break;
         case 'evolve':
-        case 'levelup':
           this.flashT = 0.25;
+          break;
+        case 'levelup':
+          this.lvlAge = 0;
+          this.lvlBurst = true;
+          this.juiceStats.levelWaves++;
           break;
         case 'boss':
           this.shakeT = 0.5;
@@ -114,14 +132,22 @@ export class Renderer {
     }
   }
 
-  render(w: World, dt: number): void {
+  /**
+   * `dt` : temps de simulation écoulé (0 en pause ou pendant un choix) ; `fxDt` : temps réel pour les
+   * effets qui continuent pendant la montée de niveau (onde, étincelles), 0 en pause.
+   */
+  render(w: World, dt: number, fxDt = dt): void {
     const ctx = this.ctx;
     const pl = w.player;
     const t = w.time;
-    this.particles.update(dt);
-    this.shakeT = Math.max(0, this.shakeT - dt);
-    this.hurtT = Math.max(0, this.hurtT - dt);
-    this.flashT = Math.max(0, this.flashT - dt);
+    this.particles.update(fxDt);
+    if (this.lvlAge >= 0) {
+      this.lvlAge += fxDt;
+      if (!levelWave(this.lvlAge)) this.lvlAge = -1;
+    }
+    this.shakeT = Math.max(0, this.shakeT - fxDt);
+    this.hurtT = Math.max(0, this.hurtT - fxDt);
+    this.flashT = Math.max(0, this.flashT - fxDt);
     let sx = 0;
     let sy = 0;
     if (this.opts.shake && this.shakeT > 0) {
@@ -186,6 +212,7 @@ export class Renderer {
       this.blit(this.bank.heroFrame(frame), 0, 0);
       ctx.restore();
     }
+    this.drawLevelWave(pl.x, pl.y);
     for (const pr of w.projs) if (pr.alive) drawProj(ctx, w, pr);
     for (const f of w.fx) if (f.alive && f.kind !== 'puddle') drawFx(ctx, w, f);
     // Tirs ennemis.
@@ -199,6 +226,50 @@ export class Renderer {
     }
     this.particles.draw(ctx, this.opts.damageNumbers);
     this.overlay(w);
+  }
+
+  /** Onde dorée et colonne de lumière de la montée de niveau, centrées sur le héros. */
+  private drawLevelWave(x: number, y: number): void {
+    const lw = this.lvlAge >= 0 ? levelWave(this.lvlAge) : null;
+    if (!lw) return;
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    // Colonne de lumière.
+    if (lw.pillar > 0) {
+      const pw = 46;
+      const g = ctx.createLinearGradient(x, y - 260, x, y + 20);
+      g.addColorStop(0, 'rgba(255,220,130,0)');
+      g.addColorStop(0.7, `rgba(255,220,130,${0.55 * lw.pillar})`);
+      g.addColorStop(1, `rgba(255,245,200,${0.8 * lw.pillar})`);
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.moveTo(x - pw * 0.35, y - 260);
+      ctx.lineTo(x + pw * 0.35, y - 260);
+      ctx.lineTo(x + pw / 2, y + 14);
+      ctx.lineTo(x - pw / 2, y + 14);
+      ctx.closePath();
+      ctx.fill();
+    }
+    // Onde : anneau épais doré, puis anneau fin crème juste derrière.
+    ctx.globalAlpha = lw.alpha;
+    ctx.strokeStyle = '#ffc94d';
+    ctx.lineWidth = 10 * lw.alpha + 2;
+    ctx.beginPath();
+    ctx.arc(x, y, lw.r, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = '#fff2c4';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(x, y, lw.r * 0.82, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    ctx.restore();
+    if (lw.flash > 0) this.flashT = Math.max(this.flashT, lw.flash * 0.5);
+    if (this.lvlBurst) {
+      this.lvlBurst = false;
+      this.particles.burst(x, y - 10, 26, '#ffd76a', 210, 3, true);
+    }
   }
 
   private blit(s: Sprite, x: number, y: number): void {

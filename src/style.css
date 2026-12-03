@@ -256,3 +256,34 @@ img { -webkit-user-drag: none; }
   .title-art, .title-swarm, .chest-glow, .btn.cta, .coach-hand { animation: none; }
   .file > [style*="--i"] { animation-duration: .01s; animation-delay: 0s; }
 }
+
+/* La ruche qui récompense (v1.3) : montée de niveau mise en scène. */
+.xpbar { height: 18px; }
+.xpbar.xp-near .xpfill { animation: xp-near .6s ease-in-out infinite alternate; }
+@keyframes xp-near { to { filter: brightness(1.35); box-shadow: 0 0 18px rgba(255,220,130,.95); } }
+.xpbar.lvl-pop .xpfill { animation: xp-burst .55s ease-out; }
+.xpbar.lvl-pop .lvl { animation: lvl-pop .5s cubic-bezier(.2,1.6,.4,1); }
+@keyframes xp-burst { 0% { transform: scaleX(1); filter: brightness(2.2); } 100% { filter: brightness(1); } }
+@keyframes lvl-pop { 40% { transform: scale(1.35); color: #fff2c4; background: #d3861f; } }
+
+.panel.levelup { overflow: hidden; border-color: rgba(255,210,122,.6); box-shadow: 0 20px 60px rgba(0,0,0,.6), 0 0 0 1px rgba(255,210,122,.2), 0 0 60px rgba(255,190,90,.25); }
+.panel.levelup > h2 { font-size: 40px; animation: lvl-title .5s cubic-bezier(.2,1.6,.4,1) both; text-shadow: 0 2px 0 #7a3f0a, 0 0 24px rgba(255,200,100,.65); }
+@keyframes lvl-title { from { transform: scale(.4); opacity: 0; } }
+.levelup-rays { position: absolute; left: 50%; top: 46px; width: 520px; height: 520px; margin: -260px 0 0 -260px; pointer-events: none; z-index: 0;
+  background: repeating-conic-gradient(from 0deg, rgba(255,210,122,.16) 0deg 8deg, transparent 8deg 24deg);
+  -webkit-mask-image: radial-gradient(circle, #000 15%, transparent 62%); mask-image: radial-gradient(circle, #000 15%, transparent 62%);
+  animation: spin 18s linear infinite; }
+.panel.levelup > *:not(.levelup-rays) { position: relative; z-index: 1; }
+.levelup .choice { animation: card-in .38s cubic-bezier(.2,1.3,.4,1) both; animation-delay: calc(120ms + var(--i, 0) * 90ms); overflow: hidden; min-height: 64px; }
+@keyframes card-in { from { opacity: 0; transform: translateY(28px) scale(.94); } }
+.levelup .choice::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.22) 50%, transparent 65%); transform: translateX(-120%); animation: card-shine .9s ease-out both; animation-delay: calc(420ms + var(--i, 0) * 90ms); }
+@keyframes card-shine { to { transform: translateX(120%); } }
+.levelup .choice:active { transform: scale(.97); }
+.choice.tone-arme { border-color: rgba(255,201,77,.75); background: linear-gradient(90deg, rgba(255,201,77,.14), rgba(255,255,255,.03)); box-shadow: inset 0 0 18px rgba(255,201,77,.12); }
+.choice.tone-talent { border-color: rgba(122,200,255,.7); background: linear-gradient(90deg, rgba(122,200,255,.13), rgba(255,255,255,.03)); }
+.choice.tone-niveau { border-color: rgba(140,220,130,.65); background: linear-gradient(90deg, rgba(140,220,130,.12), rgba(255,255,255,.03)); }
+.choice.tone-talent .tag { color: #9fd8ff; }
+@media (prefers-reduced-motion: reduce) {
+  .levelup-rays, .levelup .choice, .levelup .choice::after, .panel.levelup > h2, .xpbar.xp-near .xpfill, .xpbar.lvl-pop .xpfill, .xpbar.lvl-pop .lvl { animation: none; }
+}
+.choice.tone-arme .tag { color: #ffd27a; }
