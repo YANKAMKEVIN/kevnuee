@@ -1,5 +1,5 @@
 // Grille tirée du top 10 mobile, mesurée sur le téléphone (le projet « ordinateur » ignore ce fichier) :
-// accueil à un seul gros bouton sous le pouce, un seul toucher avant de jouer, main fantôme jusqu'au
+// accueil à une seule grande alvéole sous le pouce, un seul toucher avant de jouer, main fantôme jusqu'au
 // premier déplacement (fait en moins de 10 s) puis sur la première carte, contrastes, cibles de 44 px,
 // fin de partie qui arrive en file et finit sur ce qui attend le joueur, relance en un toucher.
 import { expect, test, type CDPSession, type Page } from '@playwright/test';
@@ -17,10 +17,10 @@ function contrast(css: string, alpha: number, bg: number[]): number {
   const [hi, lo] = [lum(c), lum(bg)].sort((x, y) => y - x) as [number, number];
   return (hi + 0.05) / (lo + 0.05);
 }
-const NIGHT = [60, 36, 70]; // le plus clair des fonds de l'accueil (lueur ambrée sous le voile)
-const INK = [18, 12, 42]; // --ink2
-const PANEL = [42, 26, 78]; // haut du panneau de fin de partie
-const GOLD = [211, 134, 31]; // bas du dégradé doré, le plus sombre
+const MIEL = [242, 169, 0]; // --miel : la coulée, la grande alvéole, les compteurs pleins
+const CIRE = [255, 241, 194]; // --cire : les cellules du menu et les plaques
+const NOIR = [26, 23, 18]; // --noir : le rayon, les alvéoles du bilan
+const PRE = [70, 62, 40]; // le plus clair du terrain sous le voile du guide
 
 async function readable(page: Page, selectors: string[], bg: number[]): Promise<void> {
   for (const sel of selectors) {
@@ -73,7 +73,7 @@ test('grille : un gros bouton, un toucher avant de jouer, premier geste guidé e
   await page.goto('/?vitesse=3');
   const h = page.viewportSize()?.height ?? 0;
 
-  // Accueil : un seul bouton doré, au moins 240 × 52, centré entre 72 et 79 % de la hauteur.
+  // Accueil : une seule grande alvéole de miel, au moins 240 × 52, centré entre 72 et 79 % de la hauteur.
   const go = page.getByTestId('jouer');
   await expect(go).toContainText('Première nuit');
   await settle(page);
@@ -86,8 +86,9 @@ test('grille : un gros bouton, un toucher avant de jouer, premier geste guidé e
   expect(ratio).toBeLessThanOrEqual(0.79);
   await expect(page.locator('.btn.primary:visible')).toHaveCount(1);
   await targets(page, 'accueil');
-  await readable(page, ['.kicker', '.tagline', '.title-more .btn', '.title-foot span:last-child'], NIGHT);
-  await readable(page, ['.btn.cta', '.btn.cta small'], GOLD);
+  await expect(go).toContainText('Essaimer');
+  await readable(page, ['.kicker', '.tagline', '.version', '.btn.cta', '.btn.cta small', '.compteur b', '.compteur span'], MIEL);
+  await readable(page, ['.title-more .btn', '.compteur b', '.compteur span'], CIRE);
 
   // Un seul toucher : on est déjà dans la Prairie.
   await go.tap();
@@ -102,8 +103,8 @@ test('grille : un gros bouton, un toucher avant de jouer, premier geste guidé e
   const at = await center(page, 'main-guide');
   expect(await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.tagName, at)).toBe('CANVAS');
   await targets(page, 'en jeu');
-  await readable(page, ['.lvl'], INK);
-  await readable(page, ['.coach-tip', '[data-testid=timer]'], NIGHT);
+  await readable(page, ['.lvl'], MIEL);
+  await readable(page, ['.coach-tip', '[data-testid=timer]'], PRE);
 
   // Premier geste là où la main le montre : la gardienne bouge, la main s'efface, en moins de 10 s.
   const x0 = (await world(page))?.x ?? 0;
@@ -166,9 +167,10 @@ test('grille : après une défaite, la cause, la file de 300 ms, ce qui attend l
   await expect(last).toHaveAttribute('data-testid', 'suite');
   expect(parseFloat(await last.evaluate((e) => getComputedStyle(e).animationDelay))).toBeCloseTo((ranks.length - 1) * 0.3, 2);
   await settle(page);
-  await readable(page, ['.feat', '.reward', '.stats span', '.stats b', '.dmg-row span'], PANEL);
+  await readable(page, ['.feat', '.dmg-row span', '.dmg-row small'], CIRE);
+  await readable(page, ['.reward', '.stats span', '.stats b'], NOIR);
 
-  // « Revanche » est le bouton doré, et relance la même terre en un toucher.
+  // « Revanche » est la grande alvéole de miel, et relance la même terre en un toucher.
   const revanche = page.getByTestId('rejouer');
   await expect(revanche).toHaveText('Revanche');
   await expect(revanche).toHaveClass(/primary/);
