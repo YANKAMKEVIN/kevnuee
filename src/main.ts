@@ -1,8 +1,7 @@
-import '@fontsource/fraunces/600.css';
-import '@fontsource/fraunces/800.css';
 import '@fontsource/nunito/400.css';
 import '@fontsource/nunito/700.css';
 import '@fontsource/nunito/800.css';
+import './ui/ruche.css';
 import './style.css';
 import { App } from './game/app';
 import { memoryStore, type Store } from './save/save';

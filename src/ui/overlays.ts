@@ -10,6 +10,7 @@ import type { SaveData } from '../save/schema';
 import type { World } from '../sim/state';
 import { art, button, el, esc, fmt } from './dom';
 import { iconUrl } from './icons';
+import { glyph } from './ruche';
 import { choiceText, evolutionHint } from './text';
 import { cardTone } from '../render/juice';
 
@@ -35,7 +36,7 @@ export function levelUpView(w: World, a: LevelUpActions): HTMLElement {
     card.type = 'button';
     card.style.setProperty('--i', String(i));
     card.dataset.testid = `choix-${i}`;
-    const icon = t.icon ? `<img src="${iconUrl(t.icon, t.id, 96)}" alt="">` : `<span class="bonus-icon">${t.id === 'gold' ? '🍯' : '✚'}</span>`;
+    const icon = t.icon ? `<img src="${iconUrl(t.icon, t.id, 96)}" alt="">` : `<span class="bonus-icon">${glyph(t.id === 'gold' ? 'goutte' : 'essaim')}</span>`;
     const hint = c.kind === 'weapon' && c.level === 1 ? `<small class="hint">${esc(evolutionHint(c.id))}</small>` : '';
     card.innerHTML = `${icon}<div class="ctext"><span class="tag ${t.tag.startsWith('Nouv') ? 'new' : ''}">${esc(t.tag)}</span><strong>${esc(t.name)}</strong><span>${esc(t.desc)}</span>${hint}</div>`;
     card.addEventListener('click', () => (banishMode ? a.banish(i) : a.choose(i)));
@@ -71,7 +72,7 @@ export function chestView(w: World, onClose: () => void): HTMLElement {
     list.appendChild(row);
   }
   box.appendChild(list);
-  box.appendChild(el('p', 'gold-line', `+${fmt(w.chest?.gold ?? 0)} miel`));
+  box.appendChild(el('p', 'gold-line', `${glyph('goutte')}+${fmt(w.chest?.gold ?? 0)} miel`));
   box.appendChild(button('Continuer', 'primary', onClose, 'coffre-ok'));
   return box;
 }
