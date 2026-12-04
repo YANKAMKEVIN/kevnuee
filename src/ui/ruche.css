@@ -1,0 +1,149 @@
+/*
+ * Habillage « La ruche » : la matière (cire d'abeille, miel, noir d'abeille), le lettrage (Titan One),
+ * les boutons-alvéoles, les jauges à cellules et l'accueil. Les écrans eux-mêmes sont dans style.css.
+ */
+@font-face { font-family: 'Titan One'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/titan-one-latin-ext-400-normal.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Titan One'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/titan-one-latin-400-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+/* Le treillis du rayon : alvéoles pointe en haut, larges de --w. Les cellules vivantes s'y alignent. */
+.screen, .modal { --w: 56px; --h: calc(var(--w) * 1.1547); }
+.screen { background-color: var(--noir); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 97' preserveAspectRatio='none'%3E%3Cpath d='M28 0L56 16.17V48.5L28 64.66L0 48.5V16.17ZM28 64.66V97' fill='none' stroke='%23332c1f' stroke-width='2.5'/%3E%3C/svg%3E"); background-size: var(--w) calc(var(--h) * 1.5); }
+
+.picto { width: 1.1em; height: 1.1em; fill: currentColor; flex: none; vertical-align: -.18em; }
+.honey .picto, .cost .picto, .gold-line .picto { color: var(--miel); margin-right: .25em; }
+.cost .picto, .gold-line .picto { color: var(--miel-ombre); }
+
+/* ——— Boutons-alvéoles : un hexagone étiré, jamais une pilule. Anneau, cire, tranche plus sombre. ——— */
+.btn { --p: 14px; --ep: 3px; --ring: var(--noir); --fill: var(--cire); --edge: var(--cire-ombre); --ink: var(--noir);
+  position: relative; isolation: isolate; border: 0; margin: 0; background: var(--ring); color: var(--ink); font: 800 16px/1.15 var(--body); letter-spacing: .01em; min-height: 48px; padding: 10px calc(var(--p) + 14px) 13px; cursor: pointer; transition: transform .12s;
+  clip-path: polygon(var(--p) 0, calc(100% - var(--p)) 0, 100% 50%, calc(100% - var(--p)) 100%, var(--p) 100%, 0 50%); }
+.btn::before { content: ''; position: absolute; inset: var(--ep); z-index: -1; background: linear-gradient(var(--fill) 0 calc(100% - 5px), var(--edge) 0);
+  clip-path: polygon(calc(var(--p) - 1px) 0, calc(100% - var(--p) + 1px) 0, 100% 50%, calc(100% - var(--p) + 1px) 100%, calc(var(--p) - 1px) 100%, 0 50%); }
+.btn:hover { transform: translateY(-1px); }
+.btn:active { transform: translateY(2px); }
+.btn:focus-visible { outline: 3px solid var(--violet); outline-offset: -9px; }
+.btn.primary { --fill: var(--miel); --edge: var(--miel-ombre); font-family: var(--title); font-weight: 400; font-size: 19px; letter-spacing: .02em; }
+.btn.danger { --fill: var(--violet); --edge: #2f1a45; --ink: var(--cire); }
+.btn.ghost { --fill: var(--noir); --edge: #000; --ink: var(--cire); --ring: var(--cire); --ep: 2px; }
+.btn.danger:focus-visible, .btn.ghost:focus-visible { outline-color: var(--cire); }
+.btn.small { font-size: 14px; }
+.btn.wide { --p: 20px; min-width: min(264px, 100%); min-height: 60px; font-size: 22px; }
+.btn.back { margin-top: 14px; display: inline-flex; align-items: center; gap: 8px; }
+.btn.tab.on { --fill: var(--miel); --edge: var(--miel-ombre); }
+/* Cellule : l'alvéole régulière, pour les menus de l'accueil. */
+.btn.cell { width: clamp(72px, 22vw, 92px); aspect-ratio: .866; min-height: 0; padding: 0 4px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 13px; line-height: 1.05; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+.btn.cell::before { clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: var(--fill); }
+.btn.cell .picto { width: 24px; height: 24px; }
+.btn.cell:focus-visible { --fill: var(--miel); --ring: #fff; --ep: 5px; outline: none; }
+.btn.cell:hover { --fill: #fff8de; }
+
+/* ——— Plaque de cire : coins coupés comme un cadre de ruche, trait noir, fond de cire. ——— */
+.panel, .choice, .hero-card, .stage-card, .shop-card, .ach, .beast, .recipe, .story, .opt, .loot-item, .new-ach, .reward, .opt select {
+  --b: 14px; --ep: 3px; --trait: var(--noir); --fond: var(--cire); --d: calc(var(--b) * .7071 + var(--ep));
+  border: var(--ep) solid var(--trait); color: var(--noir);
+  background: linear-gradient(135deg, var(--trait) var(--d), transparent 0) border-box, linear-gradient(225deg, var(--trait) var(--d), transparent 0) border-box, linear-gradient(315deg, var(--trait) var(--d), transparent 0) border-box, linear-gradient(45deg, var(--trait) var(--d), transparent 0) border-box, var(--fond) border-box;
+  clip-path: polygon(var(--b) 0, calc(100% - var(--b)) 0, 100% var(--b), 100% calc(100% - var(--b)), calc(100% - var(--b)) 100%, var(--b) 100%, 0 calc(100% - var(--b)), 0 var(--b)); }
+/* Cellule scellée (verrouillée, inconnue) : alvéole vide, sombre, au trait de cire. */
+.hero-card.locked, .stage-card.locked, .ach:not(.ok), .beast.unknown { --fond: var(--noir2); --trait: var(--rayon); color: var(--cire); }
+.scelle { display: inline-block; width: 14px; height: 16px; margin-right: 6px; vertical-align: -3px; background: var(--violet-clair); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+
+/* ——— Jauges à cellules : le miel monte dans chaque alvéole, une cellule pleine s'opercule. ——— */
+.jauge { display: flex; align-items: center; min-width: 0; }
+.alv { position: relative; flex: 1 1 0; max-width: var(--cell, 28px); aspect-ratio: .866; margin-right: -1px; background: var(--noir); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+.alv .fond { position: absolute; inset: 2px; background: #4a4130; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+.alv .miel { position: absolute; inset: 0; background: linear-gradient(var(--jus-clair, #ffd24d), var(--jus, var(--miel))); transform-origin: 50% 100%; transform: scaleY(0); transition: transform .12s linear; }
+.alv.operculee .fond::after { content: ''; position: absolute; inset: 27%; background: var(--cire); opacity: .9; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+.jauge.vie { --jus: var(--hp); --jus-clair: #ffa3ad; --cell: 22px; }
+.jauge.vie .alv { flex: 0 0 var(--cell); }
+.jauge.nuee { --jus: var(--boss); --jus-clair: #e3bcff; --cell: 26px; justify-content: center; }
+
+/* ——— Accueil : la coulée de miel, le rayon qui vit, les alvéoles du menu. ——— */
+.title-screen { overflow: hidden; padding: 0; }
+.rayon { position: absolute; inset: 0; pointer-events: none; }
+.vive { position: absolute; left: calc((var(--col) + var(--odd) * .5) * var(--w)); top: calc(var(--row) * var(--h) * .75); width: var(--w); height: var(--h); clip-path: polygon(50% 6%, 93% 28%, 93% 72%, 50% 94%, 7% 72%, 7% 28%); }
+.vive.couche, .vive.large { display: none; }
+.vive .miel, .vive .opercule { position: absolute; inset: 0; animation: var(--cycle, 12s) linear var(--retard, 0s) infinite; }
+.vive .miel { background: linear-gradient(#ffc93c, var(--miel) 60%, #c98600); transform-origin: 50% 100%; animation-name: butine; }
+.vive .opercule { background: radial-gradient(circle at 40% 32%, #fffbe9, var(--cire) 45%, var(--cire-ombre)); animation-name: opercule; }
+@keyframes butine { 0%, 6% { transform: scaleY(0); opacity: 1; } 34%, 82% { transform: scaleY(1); opacity: 1; } 92%, 100% { transform: scaleY(1); opacity: 0; } }
+@keyframes opercule { 0%, 38% { opacity: 0; transform: scale(.4); } 46%, 82% { opacity: 1; transform: scale(1); } 92%, 100% { opacity: 0; transform: scale(1); } }
+
+.coulee { position: absolute; left: 0; right: 0; top: 0; padding: calc(22px + var(--safe-t)) max(20px, calc(50% - 340px)) 6px; background: linear-gradient(#ffbe1a, var(--miel)); color: var(--noir); }
+.coulee::after, .screen-title::after { content: ''; position: absolute; left: 0; right: 0; top: calc(100% - 1px); height: var(--goutte, 56px); pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 56' preserveAspectRatio='none'%3E%3Cpath fill='%23F2A900' d='M0 0H240V10C233 10 230 15 228 26C226 40 214 40 212 26C210 16 204 10 194 10H172C163 10 161 18 159 32C157 54 139 54 137 32C135 18 131 10 122 10H98C90 10 88 14 86 20C84 30 72 30 70 20C68 14 66 10 58 10H42C34 10 32 16 30 24C28 38 14 38 12 24C10 16 7 10 0 10Z'/%3E%3Cg fill='%23FFD45A'%3E%3Cellipse cx='217' cy='26' rx='2' ry='5'/%3E%3Cellipse cx='143' cy='34' rx='2.5' ry='8'/%3E%3Cellipse cx='74.5' cy='20' rx='1.8' ry='4'/%3E%3Cellipse cx='17' cy='25' rx='2' ry='5'/%3E%3C/g%3E%3C/svg%3E") 0 0 / calc(var(--goutte, 56px) * 4.2857) 100% repeat-x; }
+.kicker { font: 800 12px var(--body); letter-spacing: .2em; text-transform: uppercase; margin: 0; }
+.logo { display: inline-block; font: 400 clamp(52px, 16.5vw, 112px)/.95 var(--title); margin: 6px 0 0; letter-spacing: .01em; color: var(--noir); transform: rotate(-2.5deg); transform-origin: 0 100%; }
+.logo span { color: var(--cire); text-shadow: 3px 0 0 var(--noir), -3px 0 0 var(--noir), 0 3px 0 var(--noir), 0 -3px 0 var(--noir), 2px 2px 0 var(--noir), -2px 2px 0 var(--noir), 2px -2px 0 var(--noir), -2px -2px 0 var(--noir), 0 7px 0 var(--noir); }
+.tagline { margin: 14px 0 0; font: 800 clamp(14px, 3.8vw, 18px) var(--body); }
+.version { position: absolute; right: max(14px, calc(50% - 340px)); top: calc(10px + var(--safe-t)); font: 800 12px var(--body); opacity: .8; }
+
+.title-cells { --cw: clamp(76px, 25vw, 104px); --ch: calc(var(--cw) * 1.1547); position: absolute; left: 50%; top: 53%; transform: translate(-50%, -50%); width: calc(var(--cw) * 2 + 4px); display: flex; flex-wrap: wrap; justify-content: center; column-gap: 4px; }
+.compteur { position: relative; isolation: isolate; width: var(--cw); height: var(--ch); display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--noir); background: var(--cire); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+.compteur:nth-child(3) { margin-top: calc(var(--ch) * -.25 + 4px); }
+.compteur .miel { position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, var(--miel) calc(var(--niveau, 0) * 100%), transparent 0); }
+.compteur.operculee::after { content: ''; position: absolute; left: 50%; top: 9%; width: 14%; aspect-ratio: .866; transform: translateX(-50%); background: var(--noir); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+.compteur b { font: 400 clamp(17px, 5.5vw, 24px)/1 var(--title); }
+.compteur span { font: 800 11px var(--body); letter-spacing: .12em; text-transform: uppercase; margin-top: 4px; }
+
+/* La grande alvéole est centrée à 75,5 % de la hauteur, sous le pouce (grille : entre 72 et 79 %). */
+.title-cta { position: absolute; left: 50%; top: 75.5%; transform: translate(-50%, -50%); width: min(330px, calc(100% - 28px)); }
+.btn.cta { --p: 21px; --ep: 4px; --ring: var(--cire); width: 100%; min-height: 72px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 28px; padding: 8px 30px 13px; animation: rise .42s cubic-bezier(.2, 1.4, .4, 1) backwards; }
+.btn.cta small { font: 800 13px var(--body); letter-spacing: .02em; }
+@keyframes rise { from { transform: translateY(14px) scale(.96); } }
+.abeille { position: absolute; right: 30px; top: -27px; width: 50px; z-index: 1; pointer-events: none; overflow: visible; }
+.abeille .corps { fill: var(--miel); stroke: var(--noir); stroke-width: 3; }
+.abeille .raies { fill: none; stroke: var(--noir); stroke-width: 4.5; }
+.abeille .tete, .abeille .dard { fill: var(--noir); }
+.abeille .aile { fill: var(--cire); stroke: var(--noir); stroke-width: 2.5; transform-box: fill-box; transform-origin: 50% 100%; animation: fremit 4.8s linear infinite; }
+.abeille .aile-g { transform: rotate(-22deg); --a: -22deg; }
+.abeille .aile-d { transform: rotate(18deg); --a: 18deg; animation-delay: -.03s; }
+@keyframes fremit { 0%, 58%, 82%, 100% { transform: rotate(var(--a)) scaleX(1); } 60%, 64%, 68%, 72%, 76%, 80% { transform: rotate(var(--a)) scaleX(.3); } 62%, 66%, 70%, 74%, 78% { transform: rotate(var(--a)) scaleX(1.05); } }
+.title-more { position: absolute; left: 8px; right: 8px; top: calc(75.5% + 46px); display: flex; gap: 4px; justify-content: center; }
+
+@media (max-height: 640px) and (orientation: portrait) {
+  .title-cells { --cw: 68px; top: 54%; }
+  .compteur b { font-size: 16px; }
+  .compteur span { font-size: 10px; }
+  .coulee { padding-top: calc(14px + var(--safe-t)); }
+  .tagline { margin-top: 10px; font-size: 13px; }
+  .btn.cta { min-height: 64px; font-size: 24px; }
+  .title-more { top: calc(75.5% + 40px); }
+  .btn.cell { font-size: 12px; }
+  .vive.bas { display: none; }
+}
+/* Téléphone couché : la coulée en haut, les compteurs accrochés dessus, alvéoles côte à côte. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .coulee { --goutte: 40px; padding: calc(8px + var(--safe-t)) 20px 2px; }
+  .logo { font-size: 46px; margin-top: 2px; }
+  .tagline { display: none; }
+  .version { right: auto; left: 300px; top: calc(12px + var(--safe-t)); }
+  .title-cells { --cw: 62px; left: auto; right: 14px; top: calc(6px + var(--safe-t)); transform: none; width: auto; flex-wrap: nowrap; }
+  .compteur:nth-child(3) { margin-top: 0; }
+  .compteur b { font-size: 15px; }
+  .compteur span { font-size: 9px; margin-top: 2px; }
+  .title-cta { left: 27%; top: 68%; width: min(300px, 44%); }
+  .title-more { left: 50%; right: 8px; top: calc(68% - 49px); justify-content: center; }
+  .btn.cell { width: 84px; }
+  .vive.debout { display: none; }
+  .vive.couche { display: block; }
+}
+/* Tablette et ordinateur : treillis plus large, alvéoles plus généreuses. */
+@media (min-width: 600px) and (min-height: 521px) {
+  .screen, .modal { --w: 72px; }
+  .vive.debout { display: none; }
+  .vive.large { display: block; }
+  .title-cells { --cw: 112px; }
+  .title-cta { width: 400px; }
+  .btn.cta { --p: 24px; min-height: 84px; font-size: 34px; }
+  .btn.cta small { font-size: 15px; }
+  .abeille { width: 58px; top: -31px; }
+  .title-more { top: calc(75.5% + 52px); gap: 5px; }
+  .btn.cell { width: 104px; font-size: 14px; }
+  .btn.cell .picto { width: 28px; height: 28px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vive .miel, .vive .opercule, .abeille .aile, .btn.cta { animation: none; }
+  .vive:nth-child(odd) .opercule { opacity: 1; transform: none; }
+  .vive:nth-child(even) .opercule { opacity: 0; }
+  .vive:nth-child(even) .miel { transform: scaleY(.62); }
+  .btn { transition: none; }
+}
