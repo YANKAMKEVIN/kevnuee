@@ -86,7 +86,7 @@ describe('fin de partie : ce qui attend le joueur', () => {
 
 describe('fin de partie : boutons', () => {
   it('« Revanche » seulement après une défaite, relance en un toucher', () => {
-    expect(endingButtons('defaite')).toEqual({ primary: 'rejouer', retry: 'Revanche', camp: 'Retour au camp' });
+    expect(endingButtons('defaite')).toEqual({ primary: 'rejouer', retry: 'Revanche', camp: 'Rentrer à la ruche' });
     expect(endingButtons('abandon').retry).not.toBe('Revanche');
     expect(endingButtons('abandon').primary).toBe('rejouer');
     const win = endingButtons('victoire');

@@ -8,12 +8,13 @@ import { nextCost } from '../meta/progress';
 import type { SaveData, Settings } from '../save/schema';
 import { art, button, el, esc, fmt } from './dom';
 import { iconUrl } from './icons';
+import { cellLabel, glyph } from './ruche';
 
 export function shopView(save: SaveData, buy: (id: string) => void, refund: () => void, back: () => void): HTMLElement {
   const v = el('div', 'screen list-screen');
   v.dataset.testid = 'ecran-boutique';
   v.appendChild(el('h2', 'screen-title', 'La Ruche'));
-  v.appendChild(el('p', 'screen-sub', `Le miel récolté renforce la garde pour toutes les nuits à venir. <b class="honey">🍯 ${fmt(save.gold)}</b>`));
+  v.appendChild(el('p', 'screen-sub', `Le miel récolté renforce la garde pour toutes les nuits à venir. <b class="honey">${glyph('goutte')}${fmt(save.gold)}</b>`));
   const grid = el('div', 'shop-grid');
   for (const item of SHOP) {
     const rank = save.shop[item.id] ?? 0;
@@ -22,13 +23,13 @@ export function shopView(save: SaveData, buy: (id: string) => void, refund: () =
     card.type = 'button';
     card.dataset.testid = `achat-${item.id}`;
     const pips = Array.from({ length: item.maxRank }, (_, i) => `<i class="${i < rank ? 'on' : ''}"></i>`).join('');
-    card.innerHTML = `<strong>${esc(item.name)}</strong><span>${esc(item.desc)}</span><div class="pips">${pips}</div><b class="cost">${cost === null ? '✦ Maximum' : `🍯 ${fmt(cost)}`}</b>${cost !== null && save.gold < cost ? `<span class="lack">Il manque ${fmt(cost - save.gold)} miel</span>` : ''}`;
+    card.innerHTML = `<strong>${esc(item.name)}</strong><span>${esc(item.desc)}</span><div class="pips">${pips}</div><b class="cost">${cost === null ? '✦ Maximum' : `${glyph('goutte')}${fmt(cost)}`}</b>${cost !== null && save.gold < cost ? `<span class="lack">Il manque ${fmt(cost - save.gold)} miel</span>` : ''}`;
     card.addEventListener('click', () => buy(item.id));
     grid.appendChild(card);
   }
   v.appendChild(grid);
   const row = el('div', 'row');
-  row.append(button('Rembourser tout', 'small', refund, 'rembourser'), button('Retour', 'back', back, 'retour-menu'));
+  row.append(button('Rembourser tout', 'small', refund, 'rembourser'), button(cellLabel('retour', 'Retour'), 'back', back, 'retour-menu'));
   v.appendChild(row);
   return v;
 }
@@ -67,7 +68,7 @@ export function grimoireView(save: SaveData, back: () => void): HTMLElement {
         body.appendChild(el('div', 'recipe', `<img src="${iconUrl('weapon', wd.id, 64)}" alt=""><span>+</span><img src="${iconUrl('passive', wd.evolution?.passive ?? 'gelee', 64)}" alt=""><span>→</span>
           ${evo && known ? `<img src="${iconUrl('weapon', evo.id, 64)}" alt="">` : '<i class="mystery">?</i>'}<div><b>${esc(wd.name)}</b><small>avec ${esc(partner)}${evo && known ? ` → ${esc(evo.name)}` : ''}</small></div>`));
       }
-      body.appendChild(el('p', 'screen-sub', `Talents : ${PASSIVES.map((p) => esc(p.name)).join(' · ')}`));
+      body.appendChild(el('p', 'screen-sub wide', `Talents : ${PASSIVES.map((p) => esc(p.name)).join(' · ')}`));
     }
   };
   for (const [id, label] of [['succes', 'Succès'], ['nuee', 'La Nuée'], ['recettes', 'Évolutions'], ['histoire', 'Histoire']] as const) {
@@ -78,9 +79,8 @@ export function grimoireView(save: SaveData, back: () => void): HTMLElement {
   v.append(tabs, body);
   const life = save.life;
   v.appendChild(el('p', 'screen-sub', `${fmt(life.kills)} ennemis vaincus · ${life.runs} parties · ${life.victories} aubes · niveau max ${life.bestLevel}`));
-  v.appendChild(button('Retour', 'back', back, 'retour-menu'));
+  v.appendChild(button(cellLabel('retour', 'Retour'), 'back', back, 'retour-menu'));
   show('succes');
-  void art;
   return v;
 }
 
@@ -132,7 +132,7 @@ export function optionsView(s: Settings, change: (s: Settings) => void, back: ()
   select('Qualité graphique', 'quality', [['auto', 'Automatique'], ['haute', 'Haute'], ['economie', 'Économie de batterie']]);
   v.appendChild(form);
   const row = el('div', 'row');
-  row.append(button('Effacer la progression', 'danger small', wipe), button('Retour', 'back', back, 'retour-menu'));
+  row.append(button('Effacer la progression', 'danger small', wipe), button(cellLabel('retour', 'Retour'), 'back', back, 'retour-menu'));
   v.appendChild(row);
   return v;
 }

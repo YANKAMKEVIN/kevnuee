@@ -81,7 +81,7 @@ export function nextReward(save: SaveData, fresh: string[]): string {
 }
 
 export interface EndingButtons {
-  /** Le bouton doré : relancer (« Revanche » après une défaite) ou rentrer au camp. */
+  /** La grande alvéole de miel : relancer (« Revanche » après une défaite) ou rentrer au camp. */
   primary: 'rejouer' | 'retour';
   retry: string;
   camp: string;
@@ -89,7 +89,7 @@ export interface EndingButtons {
 
 /** « Revanche » n'a de sens qu'après une défaite ; après une victoire, on rentre fêter au camp. */
 export function endingButtons(ending: Ending): EndingButtons {
-  if (ending === 'defaite') return { primary: 'rejouer', retry: 'Revanche', camp: 'Retour au camp' };
-  if (ending === 'abandon') return { primary: 'rejouer', retry: 'Recommencer', camp: 'Retour au camp' };
-  return { primary: 'retour', retry: 'Rejouer cette terre', camp: 'Retour au camp' };
+  if (ending === 'defaite') return { primary: 'rejouer', retry: 'Revanche', camp: 'Rentrer à la ruche' };
+  if (ending === 'abandon') return { primary: 'rejouer', retry: 'Recommencer', camp: 'Rentrer à la ruche' };
+  return { primary: 'retour', retry: 'Essaimer encore', camp: 'Rentrer à la ruche' };
 }
