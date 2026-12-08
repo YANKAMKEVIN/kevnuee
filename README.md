@@ -13,6 +13,10 @@ Une gelée noire est tombée sur Vergelune et, avec elle, **la Nuée**. Les Apic
 - 4 terres de difficulté croissante : Prairie d'Ambre, Marais Cendré, Serre de Verre, Cœur de la Ruche.
 - Progression permanente : la Ruche (18 améliorations), 20 succès, grimoire (bestiaire, recettes d'évolution).
 
+## L'arrivée de la Nuée (version 1.4.0)
+
+Les premières secondes d'une partie montraient un champ sombre presque vide. Désormais, dès la 2e seconde, le bandeau « La Nuée arrive ! » s'allume et une colonne de papillons cendrés traverse l'écran d'est en ouest, juste à côté du héros sans foncer sur lui : on voit la menace avant d'en affronter le premier rang. La première vague de la Prairie est aussi plus fournie (12 ennemis au lieu de 8). Réglages dans `src/data/stages.ts` (`OPENING`), trajectoire dans `src/sim/director.ts` ; tests `tests/unit/opening.test.ts` et `tests/e2e/arrivee.spec.ts`.
+
 ## La ruche qui récompense (version 1.3.0)
 
 La première montée de niveau arrive vers 9 secondes : elle est maintenant un moment, comme dans les meilleurs survivors.

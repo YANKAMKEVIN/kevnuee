@@ -13,7 +13,20 @@ export interface StageEvent {
   kind: EventKind;
   enemy: string;
   count: number;
+  /** Nuée de passage : décalage de la colonne sur le côté du joueur (fraction de la demi-vue). */
+  offset?: number;
+  /** Nuée de passage : sens de la traversée (radians ; π = d'est en ouest). Au hasard sinon. */
+  dir?: number;
+  /** Bandeau d'alerte propre à l'événement. */
+  text?: string;
 }
+
+/**
+ * L'arrivée de la Nuée (version 1.4) : dès la 2e seconde, une colonne de papillons cendrés traverse
+ * l'écran d'est en ouest à côté du héros, sous le bandeau « La Nuée arrive ! ». Le joueur voit la menace
+ * avant d'en affronter le premier rang, sans être touché d'emblée.
+ */
+export const OPENING: StageEvent = { t: 2, kind: 'swoop', enemy: 'papillon', count: 12, offset: 0.3, dir: Math.PI, text: 'La Nuée arrive !' };
 
 export interface Palette {
   ground: string;
@@ -50,6 +63,7 @@ const waves = (list: W[]): Wave[] => list.map(([roster, min, rate]) => ({ roster
 /** Événements communs : élites, boss à 5, 10 et 15 minutes, nuées et encerclements. */
 function events(extra: StageEvent[] = []): StageEvent[] {
   const base: StageEvent[] = [
+    OPENING,
     { t: 120, kind: 'elite', enemy: 'scarabee', count: 1 },
     { t: 165, kind: 'swoop', enemy: 'papillon', count: 18 },
     { t: 240, kind: 'elite', enemy: 'scarabee', count: 1 },
@@ -76,7 +90,7 @@ export const STAGES: StageDef[] = [
     hpMul: 1, spawnMul: 1, goldMul: 1,
     palette: { ground: '#6b6137', ground2: '#7d7040', accent: '#f2c45a', accent2: '#6f8a3a', enemyTint: '#2a1d3d', fog: 'rgba(28,20,64,0.55)' },
     waves: waves([
-      [[['moucheron', 3], ['fane', 2]], 8, 1.0],
+      [[['moucheron', 3], ['fane', 2]], 12, 1.4],
       [[['moucheron', 2], ['fane', 3]], 22, 1.6],
       [[['fane', 3], ['guepe', 1], ['moucheron', 2]], 30, 2],
       [[['fane', 2], ['cloporte', 1], ['moucheron', 3]], 38, 2.4],
