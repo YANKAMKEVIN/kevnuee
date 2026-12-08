@@ -4,7 +4,7 @@ import { SHOP } from '../data/shop';
 import { STAGES } from '../data/stages';
 import { nextCost } from '../meta/progress';
 import type { SaveData } from '../save/schema';
-import { button, el, esc, fmt } from './dom';
+import { art, button, el, esc, fmt } from './dom';
 import { cellLabel, combBackdrop, counterCell, type Counter } from './ruche';
 
 export interface MenuNav {
@@ -53,6 +53,8 @@ const BEE = `<svg class="abeille" viewBox="0 0 56 44" aria-hidden="true" focusab
 export function titleView(save: SaveData, nav: MenuNav, version: string): HTMLElement {
   const v = el('div', 'screen title-screen');
   v.dataset.testid = 'ecran-titre';
+  // La gardienne et la Nuée, peintes au loin derrière le rayon (le rayon seul reste si l'image manque).
+  v.style.setProperty('--titre', `url(${art('titre')})`);
   v.innerHTML = `${combBackdrop()}
     <header class="coulee"><p class="kicker">Les Apiculteurs de l'Aube</p><h1 class="logo">Kev<span>nuée</span></h1>
     <p class="tagline">Quinze minutes. Une horde. Tiens jusqu'à l'aube.</p><span class="version">v${esc(version)}</span></header>
