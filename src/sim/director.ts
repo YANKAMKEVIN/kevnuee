@@ -6,6 +6,8 @@ import { spawnAtEdge, spawnEnemyAt } from './spawn';
 import type { World } from './state';
 
 export const MAX_ENEMIES = 520;
+/** Distance minimale (px) entre le joueur et la nuée d'ouverture qui passe à côté de lui. */
+export const SWOOP_CLEAR = 80;
 
 function typeOf(id: string): number {
   const t = ENEMY_INDEX.get(id);
@@ -40,17 +42,22 @@ function runEvent(w: World, ev: StageEvent): void {
     }
     case 'swoop': {
       // Une colonne traverse l'écran d'un bord à l'autre.
-      const a = rnd(w.rng) * TAU;
+      const a = ev.dir ?? rnd(w.rng) * TAU;
       const dx = Math.cos(a);
       const dy = Math.sin(a);
+      // Décalage latéral : la colonne passe à côté du joueur au lieu de lui foncer dessus.
+      // Le papillon le plus proche passe à SWOOP_CLEAR au moins du joueur.
+      const side = ev.offset ? Math.max(SWOOP_CLEAR, ev.offset * Math.min(w.view.hw, w.view.hh)) + ev.count * 11 : 0;
+      // Nuée d'ouverture : elle part juste derrière le bord de l'écran, pour entrer dans le champ aussitôt.
+      const from = ev.offset ? Math.abs(dx) * w.view.hw + Math.abs(dy) * w.view.hh + 30 : R;
       for (let i = 0; i < ev.count; i++) {
-        const off = (i - ev.count / 2) * 22;
-        const e = spawnEnemyAt(w, type, p.x - dx * R - dy * off + (rnd(w.rng) - 0.5) * 40, p.y - dy * R + dx * off);
+        const off = side + (i - ev.count / 2) * 22;
+        const e = spawnEnemyAt(w, type, p.x - dx * from - dy * off + (rnd(w.rng) - 0.5) * 40, p.y - dy * from + dx * off);
         e.dx = dx;
         e.dy = dy;
         if (ev.enemy !== 'papillon') { e.t = 0; }
       }
-      w.events.push({ k: 'warn', text: 'Une nuée traverse !' });
+      w.events.push({ k: 'warn', text: ev.text ?? 'Une nuée traverse !' });
       break;
     }
     case 'swarm':
