@@ -24,9 +24,14 @@ export function button(label: string, cls: string, onClick: () => void, testId?:
   return b;
 }
 
-/** URL d'une illustration peinte ; la couche CSS de repli s'affiche si elle manque. */
+/**
+ * URL absolue d'une illustration peinte ; la couche CSS de repli s'affiche si elle manque.
+ * Absolue car ces URL passent par des variables CSS : une URL relative y serait résolue
+ * depuis la feuille de style (dist/assets/), pas depuis la page.
+ */
 export function art(id: string): string {
-  return `./assets/${id}.webp`;
+  const base = typeof document !== 'undefined' ? document.baseURI : 'http://localhost/';
+  return new URL(`assets/${id}.webp`, base).href;
 }
 
 export function fmt(n: number): string {

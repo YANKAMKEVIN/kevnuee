@@ -59,6 +59,7 @@
 
 /* ——— Accueil : la coulée de miel, le rayon qui vit, les alvéoles du menu. ——— */
 .title-screen { overflow: hidden; padding: 0; }
+.title-screen::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(rgba(23, 19, 14, .1) 18%, rgba(23, 19, 14, .62) 48%, rgba(23, 19, 14, .9) 72%), var(--titre, none) 24% 30% / cover no-repeat; }
 .rayon { position: absolute; inset: 0; pointer-events: none; }
 .vive { position: absolute; left: calc((var(--col) + var(--odd) * .5) * var(--w)); top: calc(var(--row) * var(--h) * .75); width: var(--w); height: var(--h); clip-path: polygon(50% 6%, 93% 28%, 93% 72%, 50% 94%, 7% 72%, 7% 28%); }
 .vive.couche, .vive.large { display: none; }

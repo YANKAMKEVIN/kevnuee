@@ -28,6 +28,9 @@ async function enJeu(page) {
   // Une montée de niveau ou un coffre arrivés entre deux étapes : on choisit / referme au doigt.
   for (let k = 0; k < 3; k++) {
     const p = (await etat(page)).partie;
+    // L'état passe à « levelup » avant que la carte n'entre en scène : on attend que le choix existe.
+    if (p === 'levelup') await page.waitForSelector('[data-testid=choix-0]', { timeout: 8000 }).catch(() => {});
+    else if (p === 'chest') await page.waitForSelector('[data-testid=coffre-ok]', { timeout: 8000 }).catch(() => {});
     if (p === 'levelup') await tapOn(page, '[data-testid=choix-0]');
     else if (p === 'chest') await tapOn(page, '[data-testid=coffre-ok]');
     else break;
