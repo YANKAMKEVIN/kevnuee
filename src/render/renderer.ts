@@ -8,6 +8,7 @@ import { Particles } from './particles';
 import { SpriteBank, type Sprite } from './sprites';
 import { drawFx, drawPersistent, drawProj } from './weaponsfx';
 import { honeyDrops, levelWave } from './juice';
+import { ageAll, magnetWave, MAGNET_LIFE, MAX_SIPS, PULLED_SCALE, sip, SIP_LIFE, trail } from './harvest';
 
 /** Plus petite dimension visible, en unités du monde. */
 export const VIEW_MIN = 480;
@@ -42,7 +43,11 @@ export class Renderer {
   private lvlAge = -1;
   private lvlBurst = false;
   /** Compteurs pour les tests de bout en bout. */
-  readonly juiceStats = { levelWaves: 0, numbers: 0, drops: 0 };
+  readonly juiceStats = { levelWaves: 0, numbers: 0, drops: 0, sips: 0, magnets: 0, trails: 0 };
+  /** Âges (s) des gorgées de miel autour du héros. */
+  private sips: number[] = [];
+  /** Âge (s) de l'onde de l'aimant ; négatif = rien en cours. */
+  private magnetAge = -1;
   private zoom = 1;
   private dpr = 1;
   private cssW = 1;
@@ -126,6 +131,15 @@ export class Renderer {
         case 'boss':
           this.shakeT = 0.5;
           break;
+        case 'pickup':
+          if (ev.kind === 'xp') {
+            if (this.sips.length < MAX_SIPS) this.sips.push(0);
+            this.juiceStats.sips++;
+          } else if (ev.kind === 'magnet') {
+            this.magnetAge = 0;
+            this.juiceStats.magnets++;
+          }
+          break;
         default:
           break;
       }
@@ -144,6 +158,11 @@ export class Renderer {
     if (this.lvlAge >= 0) {
       this.lvlAge += fxDt;
       if (!levelWave(this.lvlAge)) this.lvlAge = -1;
+    }
+    this.sips = ageAll(this.sips, fxDt, SIP_LIFE);
+    if (this.magnetAge >= 0) {
+      this.magnetAge += fxDt;
+      if (this.magnetAge >= MAGNET_LIFE) this.magnetAge = -1;
     }
     this.shakeT = Math.max(0, this.shakeT - fxDt);
     this.hurtT = Math.max(0, this.hurtT - fxDt);
@@ -173,9 +192,36 @@ export class Renderer {
     drawPersistent(ctx, w, t);
     // Objets à ramasser.
     const bob = Math.sin(t * 4) * 2;
+    // Traînes dorées des gouttes aspirées : la récolte file vers le héros.
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.lineCap = 'round';
+    for (const g of w.pickups) {
+      if (!g.alive || !g.pulled || g.kind !== 'xp' || Math.abs(g.x - camX) > hw + 60 || Math.abs(g.y - camY) > hh + 60) continue;
+      const tr = trail(g.x, g.y, pl.x, pl.y);
+      if (!tr) continue;
+      const lg = ctx.createLinearGradient(g.x, g.y, tr.tx, tr.ty);
+      lg.addColorStop(0, `rgba(255,214,110,${tr.alpha})`);
+      lg.addColorStop(1, 'rgba(255,170,60,0)');
+      ctx.strokeStyle = lg;
+      ctx.lineWidth = tr.width;
+      ctx.beginPath();
+      ctx.moveTo(g.x, g.y);
+      ctx.lineTo(tr.tx, tr.ty);
+      ctx.stroke();
+      this.juiceStats.trails++;
+    }
+    ctx.restore();
     for (const g of w.pickups) {
       if (!g.alive || Math.abs(g.x - camX) > hw + 30 || Math.abs(g.y - camY) > hh + 30) continue;
-      this.blit(this.bank.pickup(g.kind, g.value), g.x, g.y + (g.kind === 'xp' ? 0 : bob));
+      const spr = this.bank.pickup(g.kind, g.value);
+      if (g.pulled && g.kind === 'xp') {
+        ctx.save();
+        ctx.translate(g.x, g.y);
+        ctx.scale(PULLED_SCALE, PULLED_SCALE);
+        this.blit(spr, 0, 0);
+        ctx.restore();
+      } else this.blit(spr, g.x, g.y + (g.kind === 'xp' ? 0 : bob));
     }
     // Ennemis : ombres puis corps.
     ctx.fillStyle = 'rgba(8,4,18,0.28)';
@@ -213,6 +259,7 @@ export class Renderer {
       ctx.restore();
     }
     this.drawLevelWave(pl.x, pl.y);
+    this.drawHarvest(pl.x, pl.y, hw, hh);
     for (const pr of w.projs) if (pr.alive) drawProj(ctx, w, pr);
     for (const f of w.fx) if (f.alive && f.kind !== 'puddle') drawFx(ctx, w, f);
     // Tirs ennemis.
@@ -270,6 +317,40 @@ export class Renderer {
       this.lvlBurst = false;
       this.particles.burst(x, y - 10, 26, '#ffd76a', 210, 3, true);
     }
+  }
+
+  /** Gorgées de miel autour du héros et grande onde de l'aimant. */
+  private drawHarvest(x: number, y: number, hw: number, hh: number): void {
+    const mw = this.magnetAge >= 0 ? magnetWave(this.magnetAge, hw, hh) : null;
+    if (!mw && this.sips.length === 0) return;
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (const a of this.sips) {
+      const s = sip(a);
+      if (!s) continue;
+      ctx.globalAlpha = s.alpha;
+      ctx.strokeStyle = '#ffd36a';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(x, y, s.r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    if (mw) {
+      ctx.globalAlpha = mw.alpha;
+      ctx.strokeStyle = '#ffc94d';
+      ctx.lineWidth = mw.width;
+      ctx.beginPath();
+      ctx.arc(x, y, mw.r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = '#fff2c4';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(x, y, mw.r * 0.9, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    ctx.restore();
   }
 
   private blit(s: Sprite, x: number, y: number): void {
