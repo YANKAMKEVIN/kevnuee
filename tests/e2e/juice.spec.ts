@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 // La ruche qui récompense : la première montée de niveau est mise en scène (onde dorée avant les cartes),
 // les cartes arrivent teintées selon ce qu'elles offrent, les coups font sauter des nombres et les ennemis
 // abattus éclatent en miel.
-type Juice = { levelWaves: number; numbers: number; drops: number } | null;
+type Juice = { levelWaves: number; numbers: number; drops: number; sips: number; trails: number } | null;
 const juice = (page: Page) =>
   page.evaluate(() => (window as unknown as { __kev: { juice: Juice } }).__kev.juice);
 
@@ -40,6 +40,9 @@ test('montée de niveau mise en scène, nombres et éclats de miel', async ({ pa
   const j = await juice(page);
   expect(j?.numbers ?? 0).toBeGreaterThan(0);
   expect(j?.drops ?? 0).toBeGreaterThan(0);
+  // La récolte se voit : gouttes aspirées en traînes dorées, gorgées autour du héros.
+  expect(j?.sips ?? 0).toBeGreaterThan(0);
+  expect(j?.trails ?? 0).toBeGreaterThan(0);
   expect(errors).toEqual([]);
 });
 
